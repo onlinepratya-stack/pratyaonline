@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pratya — Complete Visual Product Catalogue (Final)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --primary: #1a4d3e;
+    --primary-light: #e8f3ef;
+    --accent: #d97757;
+    --bg: #f4f6f5;
+    --card-bg: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  }
+
+  .toolbar-title { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; }
+  .toolbar-hint { font-size: 12px; opacity: 0.85; }
+  .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-light { background: #ffffff; color: var(--primary); }
+  .btn-light:hover { background: #f0f7f4; }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #c56648; }
+  .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.45); }
+  .btn-outline:hover { background: rgba(255,255,255,0.12); }
+
+  .container { max-width: 1080px; margin: 24px auto; padding: 0 16px 60px; }
+
+  .catalogue-header {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    border-top: 5px solid var(--primary);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .brand-name { font-size: 28px; font-weight: 700; color: var(--primary); letter-spacing: 0.5px; }
+  .brand-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .contact-info { text-align: right; font-size: 12.5px; color: var(--text); line-height: 1.65; }
+
+  .category-section { margin-bottom: 28px; }
+  .category-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 8px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cat-count { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    page-break-inside: avoid;
+    break-inside: avoid;
+    position: relative;
+  }
+
+  .img-box {
+    width: 100%;
+    height: 275px;
+    background: #f9fafb;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .img-box img { width: 100%; height: 100%; object-fit: contain; padding: 4px; background: #fff; display: none; }
+  .img-box.has-image img { display: block; }
+  .img-box.has-image .img-placeholder { display: none; }
+  .img-placeholder { text-align: center; color: #9ca3af; font-size: 12.5px; padding: 12px; }
+  .img-placeholder span { display: block; font-size: 24px; margin-bottom: 4px; }
+  .img-overlay {
+    position: absolute; bottom: 8px; right: 8px;
+    background: rgba(0,0,0,0.65); color: #fff;
+    font-size: 11px; padding: 4px 8px; border-radius: 4px;
+    opacity: 0; transition: opacity 0.15s;
+  }
+  .img-box:hover .img-overlay { opacity: 1; }
+
+  .card-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; }
+  .sku-badge {
+    font-size: 14px; font-weight: 700; color: var(--primary);
+    background: var(--primary-light); padding: 2px 7px; border-radius: 4px;
+  }
+  .delete-btn { background: none; border: none; color: #ef4444; font-size: 12px; cursor: pointer; opacity: 0.65; }
+  .delete-btn:hover { opacity: 1; }
+
+  .product-name { font-size: 19px; font-weight: 700; color: var(--text); }
+  
+  .combo-includes {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--primary-light);
+    border-left: 3px solid var(--primary);
+    padding: 5px 8px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+  }
+
+  
+  .benefits-list {
+    font-size: 15.5px;
+    color: var(--muted);
+    padding-left: 16px;
+    margin: 2px 0 6px 0;
+    line-height: 1.4;
+  }
+  .benefits-list li {
+    margin-bottom: 3px;
+  }
+
+  .benefits-text { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+
+  .pack-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15px; }
+  .pack-table th {
+    background: #f3f4f6; color: #374151; font-weight: 600;
+    text-align: left; padding: 7px 9px; border-bottom: 1px solid #d1d5db;
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .pack-table th.right, .pack-table td.right { text-align: right; }
+  .pack-table td { padding: 7px 9px; border-bottom: 1px dashed #e5e7eb; vertical-align: middle; }
+  .pack-table tr:last-child td { border-bottom: none; }
+  .mrp-strike { color: #6b7280; text-decoration: line-through; font-weight: 500; }
+  .pratya-price { color: var(--primary); font-weight: 700; }
+
+  .add-row-btn {
+    margin-top: 6px; background: #f9fafb; border: 1px dashed #cbd5e1;
+    color: #4b5563; font-size: 11px; font-weight: 600;
+    padding: 4px 8px; border-radius: 5px; cursor: pointer; width: 100%;
+  }
+  .add-row-btn:hover { background: #e8f3ef; color: var(--primary); border-color: var(--primary); }
+
+  .page-disclaimer {
+    margin-top: 12px; padding: 14px 18px; background: #fffbeb;
+    border: 1px solid #fde68a; border-radius: 6px;
+    font-size: 19px; color: #92400e; text-align: center; font-weight: 500;
+  }
+
+  [contenteditable="true"]:hover { outline: 1px dashed #cbd5e1; border-radius: 3px; }
+  [contenteditable="true"]:focus { outline: 2px solid var(--primary); background: #fffdf7; border-radius: 3px; }
+
+  body.hide-prices .col-mrp, body.hide-prices .col-pratya { display: none; }
+
+  .catalogue-footer {
+    text-align: center; font-size: 19px; color: var(--muted);
+    margin-top: 24px; padding: 14px; background: var(--card-bg);
+    border-radius: 8px; border: 1px solid var(--border);
+  }
+
+  .print-running-footer { display: none; }
+
+  @media print {
+
+    @page { margin: 12mm 10mm 16mm 10mm; }
+    body { background: #fff; }
+    .toolbar, .delete-btn, .img-overlay, .add-row-btn { display: none !important; }
+    .container { max-width: 100%; margin: 0; padding: 0 0 18px 0; }
+    .catalogue-header {
+      box-shadow: none; border: 1px solid #ddd; border-top: 4px solid var(--primary);
+      padding: 14px 18px; margin-bottom: 14px;
+    }
+    .category-section { page-break-after: always; break-after: page; margin-bottom: 0; }
+    .category-section:last-of-type { page-break-after: auto; break-after: auto; }
+    .grid { gap: 12px; }
+    .card { box-shadow: none; border: 1px solid #d1d5db; }
+    .img-box { height: 245px; }
+    .img-placeholder { display: none; }
+    .page-disclaimer { display: block; font-size: 14px; padding: 8px 12px; margin-top: 10px; font-weight: 600; }
+    .print-running-footer {
+      display: block; position: fixed; bottom: 0; left: 0; right: 0;
+      text-align: center; font-size: 13px; color: #4b5563;
+      border-top: 1px solid #d1d5db; padding-top: 5px; font-weight: 600; background: #fff;
+    }
+  }
+  @media print {
+    .print-page-4 { page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; }
+    .print-page-4:last-of-type { page-break-after: auto; break-after: auto; }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-4 .img-box { height: 150px; }
+    .grid-4 .card-body { padding: 9px 11px; gap: 3px; }
+    .grid-4 .product-name { font-size: 14px; line-height: 1.25; }
+    .grid-4 .combo-includes { font-size: 11px; padding: 3px 6px; margin-bottom: 2px; }
+    .grid-4 .benefits-list { font-size: 11px; margin: 1px 0 3px 0; line-height: 1.25; }
+    .grid-4 .pack-table { font-size: 11px; margin-top: 4px; }
+    .grid-4 .pack-table th, .grid-4 .pack-table td { padding: 3px 5px; }
+    .grid-4 .category-title { font-size: 15px; padding: 5px 10px; margin-bottom: 8px; }
+
+  }
+
+  
+
+
+  .product-link {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dotted rgba(26, 77, 62, 0.35);
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .product-link:hover {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+  .sku-link {
+    text-decoration: none;
+    display: inline-block;
+  }
+  .header-link {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(26, 77, 62, 0.25);
+  }
+  .header-link:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .card-link-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .card-link-hint a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .card-link-hint a:hover {
+    text-decoration: underline;
+  }
+  @media print {
+    .product-link, .sku-link, .header-link {
+      color: inherit !important;
+      text-decoration: none !important;
+      border-bottom: none !important;
+    }
+    .card-link-hint { display: none; }
+  }
+
+
+  .add-cart-btn {
+    margin-top: 6px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.15s ease, transform 0.1s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .add-cart-btn:hover { background: #133b2f; }
+  .add-cart-btn:active { transform: scale(0.98); }
+
+  .pack-row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .row-add-btn {
+    background: #e8f3ef;
+    color: var(--primary);
+    border: 1px solid #b6d8cc;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .row-add-btn:hover { background: var(--primary); color: #fff; }
+
+  .cart-fab {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 200;
+    background: #25D366;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.15s ease;
+  }
+  .cart-fab:hover { transform: translateY(-2px); background: #1fb858; }
+  .cart-badge {
+    background: #fff;
+    color: #128C7E;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+
+  .cart-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 299;
+  }
+  .cart-backdrop.open { display: block; }
+
+  .cart-drawer {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: 100%;
+    max-width: 400px;
+    height: 100%;
+    background: #fff;
+    z-index: 300;
+    box-shadow: -4px 0 24px rgba(0,0,0,0.18);
+    display: flex;
+    flex-direction: column;
+    transition: right 0.25s ease;
+  }
+  .cart-drawer.open { right: 0; }
+
+  .cart-header {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cart-header h3 { font-size: 16px; font-weight: 700; margin: 0; }
+  .cart-close {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .cart-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px;
+  }
+  .cart-empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+    padding: 36px 16px;
+  }
+  .cart-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    background: #f9fafb;
+  }
+  .cart-item-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .cart-item-meta { font-size: 11.5px; color: var(--muted); margin: 2px 0 6px; }
+  .cart-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .qty-ctrl {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .qty-ctrl button {
+    border: none;
+    background: #f3f4f6;
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .qty-ctrl span { padding: 0 10px; font-size: 12.5px; font-weight: 600; }
+  .cart-remove {
+    background: none;
+    border: none;
+    color: #ef4444;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cart-footer {
+    border-top: 1px solid var(--border);
+    padding: 14px 16px 18px;
+    background: #fff;
+  }
+  .cart-total-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .wa-order-btn {
+    width: 100%;
+    background: #25D366;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .wa-order-btn:hover { background: #1fb858; }
+  .wa-order-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .clear-cart-btn {
+    width: 100%;
+    margin-top: 8px;
+    background: transparent;
+    border: 1px solid #d1d5db;
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media print {
+    .add-cart-btn, .row-add-btn, .cart-fab, .cart-backdrop, .cart-drawer { display: none !important; }
+  }
+
+
+  .pdf-wa-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 6px;
+    padding: 6px 10px;
+    background: #25D366;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    width: 100%;
+    transition: background 0.15s ease;
+  }
+  .pdf-wa-btn:hover { background: #1fb858; }
+
+  @media print {
+    .pdf-wa-btn {
+      display: inline-flex !important;
+      background: #25D366 !important;
+      color: #ffffff !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      font-size: 10.5px;
+      padding: 4px 8px;
+      margin-top: 4px;
+    }
+    .grid-4 .pdf-wa-btn {
+      font-size: 10.5px;
+      padding: 4px 8px;
+    }
+  }
+
+
+  .pack-check-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .pack-check {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  tr.row-selected {
+    background: #e8f3ef !important;
+  }
+  .row-qty-wrap {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #b6d8cc;
+    border-radius: 5px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .row-qty-btn {
+    border: none;
+    background: #e8f3ef;
+    color: var(--primary);
+    width: 22px;
+    height: 22px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+  }
+  .row-qty-btn:hover { background: var(--primary); color: #fff; }
+  .row-qty-val {
+    padding: 0 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    min-width: 18px;
+    text-align: center;
+  }
+
+  /* Floating bottom summary bar for checkbox flow */
+  .wa-bottom-bar {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 18px;
+    z-index: 250;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 14px;
+    padding: 10px 16px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.28);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: calc(100vw - 24px);
+  }
+  .wa-bottom-info {
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .wa-bottom-info strong {
+    color: #a7f3d0;
+    font-weight: 800;
+  }
+  .wa-bottom-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wa-send-btn {
+    background: #25D366;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .wa-send-btn:hover { background: #1fb858; }
+  .wa-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .wa-clear-btn {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .wa-clear-btn:hover { background: rgba(255,255,255,0.25); }
+
+  @media print {
+    .pack-check, .row-qty-wrap, .wa-bottom-bar { display: none !important; }
+    tr.row-selected { background: transparent !important; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div>
+    <div class="toolbar-title">Pratya Editable Visual Catalogue (Final — 124 Products)</div>
+    <div class="toolbar-hint">Tick (✓) the packs you want • Adjust qty • Click 'Send Selected on WhatsApp'</div>
+  </div>
+  <div class="toolbar-actions">
+    <button class="btn btn-outline" onclick="togglePrices()">👁 Show / Hide Prices</button>
+    <button class="btn btn-light" onclick="addProductCard()">+ Add Product</button>
+    <button class="btn btn-accent" onclick="window.print()">🖨 Print / Save PDF</button>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="catalogue-header">
+    <div>
+      <div class="brand-name" contenteditable="true">PRATYA</div>
+      <div class="brand-sub" contenteditable="true">Natural Personal Care • Feminine Hygiene • Curated Essentials</div>
+    </div>
+    <div class="contact-info">
+      <strong>Store:</strong> <a class="header-link" href="https://pratya.online" target="_blank" rel="noopener noreferrer">pratya.online</a> |
+      <strong>Linktree:</strong> <a class="header-link" href="https://linktr.ee/rs_pratya" target="_blank" rel="noopener noreferrer">linktr.ee/rs_pratya</a><br>
+      <strong>Instagram:</strong> <a class="header-link" href="https://instagram.com/rs_pratya" target="_blank" rel="noopener noreferrer">@rs_pratya</a> |
+      <strong>Facebook:</strong> <a class="header-link" href="https://facebook.com/pratya.rs" target="_blank" rel="noopener noreferrer">@pratya.rs</a><br>
+      <strong>WhatsApp:</strong> <a class="header-link" href="https://wa.me/919342230524" target="_blank" rel="noopener noreferrer">+91 93422 30524</a>
+    </div>
+  </div>
+
+  <div id="catalogue-sections"></div>
+
+  <div class="catalogue-footer" contenteditable="true">
+    *Prices & MRPs are subject to change without prior notice. Message on WhatsApp (+91 93422 30524) for the latest Pratya offer price & availability.
+  </div>
+</div>
+
+<div class="print-running-footer" contenteditable="true">
+  *Prices are subject to change without prior notice. Message on WhatsApp (+91 93422 30524) for the latest Pratya offer price. | pratya.online
+</div>
+
+<script>
+const initialData = [{"category": "Face Care", "items": [{"sku": "DYG-0177", "name": "Deyga Charcoal Face Wash – Deep Cleansing Oil Control Face Cleanser", "benefits": "Activated charcoal face wash that deeply cleanses pores, controls excess oil, and reduces breakouts. Perfect for oily and...", "image": "https://dms.mydukaan.io/original/webp/media/10c0a977-c17f-4820-af08-d0b1da49c402.webp", "packs": [{"label": "Single Unit", "mrp": "₹450", "price": "₹389"}], "bullets": ["Activated charcoal detox", "Controls excess oil", "Reduces breakouts"]}, {"sku": "DYG-0176", "name": "Deyga Oat Milk Face Wash – Gentle Hydrating Cleanser", "benefits": "Cleanse without stripping. Oat milk & kaolin clay remove dirt and oil while locking in moisture. Perfect for dry, sensitive...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/51CO_ZoG8QL._SX522.jpg?v=1782338362", "packs": [{"label": "Single Unit", "mrp": "₹450", "price": "₹389"}], "bullets": ["Oat milk hydration", "Kaolin clay", "Deep moisture"]}, {"sku": "DYG-0175", "name": "Strawberry Lip Scrub 15g", "benefits": "Gently buff away dryness with fine sugar granules and plant oils. Leaves lips soft, smooth, and prepped for lipstick. Shop now.", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/61CnukkCYOL._SX522.jpg?v=1782337466", "packs": [{"label": "Single Unit", "mrp": "₹290", "price": "₹239"}], "bullets": ["Strawberry exfoliant", "Fine sugar granules", "Natural botanical care"]}, {"sku": "DYG-0153", "name": "Deyga Light Moisturising Face Cream 30g", "benefits": "Lightweight, fast-absorbing face cream that hydrates without grease. Perfect for oily & normal skin. Controls sebum & won't...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/61gjMNCK6_L._SX522.jpg?v=1782336678", "packs": [{"label": "Single Unit", "mrp": "₹790", "price": "₹599"}], "bullets": ["Oily & combo skin", "Fast-absorbing", "Deep moisture"]}, {"sku": "DYG-0170", "name": "Deyga Loose Setting Powder 15g | Natural Matte Finish Face Powder", "benefits": "Talc-free loose powder that sets makeup & controls shine for a natural matte finish. Perfect for oily skin. Get fresh,...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/Loose_powder-_concept.jpg?v=1782330321", "packs": [{"label": "Single Unit", "mrp": "₹750", "price": "₹579"}], "bullets": ["Talc-free formula", "Oily & combo skin", "Natural matte finish"]}, {"sku": "DYG-0161", "name": "Face & Body Exfoliator – Natural Vitamin C Rich Scrub for Smooth, Glowing Skin", "benefits": "Gentle scrub removes dead skin, unclogs pores & reveals glowing, smoother skin. Vitamin C-rich formula for face & body. Shop...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/71AiZGRpgmL._SX522.jpg?v=1780789591", "packs": [{"label": "Single Unit", "mrp": "₹450", "price": "₹389"}], "bullets": ["Vitamin C brightening", "Unclogs pores", "Gentle exfoliation"]}, {"sku": "DYG-0158", "name": "Charcoal Detox Face Mask – Deep Cleansing Clay Mask for Oil Control & Clear Skin", "benefits": "Draw out impurities and control oil with activated charcoal and mineral clay. Perfect for oily and acne-prone skin. Get...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/61_EJ_8hx1L._SX522.jpg?v=1780787722", "packs": [{"label": "Single Unit", "mrp": "₹600", "price": "₹499"}], "bullets": ["Activated charcoal detox", "Controls excess oil", "Targets acne"]}, {"sku": "DYG-0152", "name": "Deyga Deep Moisturising Face Cream 30g", "benefits": "Intense hydration with shea butter, almond & marula oil. Soothes irritation, strengthens skin barrier & restores your natural...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/61odL49bg1L._SX522.jpg?v=1780783931", "packs": [{"label": "Single Unit", "mrp": "₹790", "price": "₹599"}], "bullets": ["Shea butter moisture", "Marula oil", "Deep moisture"]}, {"sku": "DYG-0147", "name": "Under Eye Mask 15g", "benefits": "Botanical oil blend targets dark circles & puffiness overnight. Vegan formula with kalonji, hemp & rosehip oils. Wake up to...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/Under_eye_mask_to_reduce_puffiness.jpg?v=1772841968", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹469"}], "bullets": ["Rosehip oil", "Kalonji & hemp oil", "Targets dark circles"]}, {"sku": "DYG-0159", "name": "Aloe Vera Gel – 100% Organic Multi-Purpose Hydrating Gel for Face, Body & Hair Care", "benefits": "Pure, lightweight hydration that soothes irritation, calms redness & restores moisture. Multi-purpose gel for all skin types....", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/610FVsqMHkL._SX522.jpg?v=1780788814", "packs": [{"label": "1", "mrp": "₹390", "price": "₹339"}, {"label": "2", "mrp": "₹780", "price": "₹549"}], "bullets": ["100% pure aloe vera", "All skin types", "Deep moisture"]}, {"sku": "DYG-0180", "name": "Rose Water Toner 100ml Calms Skin | Refreshes Skin", "benefits": "Alcohol-free facial mist that balances pH and delivers instant hydration. Lightweight, non-sticky formula for soft, glowing...", "image": "https://dms.mydukaan.io/original/webp/media/41ebc149-b84c-44e9-8028-e053fb3459bd.avif", "packs": [{"label": "1", "mrp": "₹490", "price": "₹419"}, {"label": "2", "mrp": "₹980", "price": "₹799"}], "bullets": ["Pure rose water", "Alcohol-free", "Non-sticky finish"]}, {"sku": "DYG-0162", "name": "Beetroot Lip Balm Stick Tinted 5.5g", "benefits": "Hydrate dry lips with our natural beetroot lip balm. Adds a subtle rosy tint while deeply moisturizing. Paraben-free &...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/610icyLl7NL._SX522.jpg?v=1780789971", "packs": [{"label": "1", "mrp": "₹350", "price": "₹299"}, {"label": "2", "mrp": "₹700", "price": "₹529"}, {"label": "Lip Balm + Lip Scrub(Strawberry)", "mrp": "₹640", "price": "₹515"}, {"label": "Lip Balm + Lip Scrub(Mint)", "mrp": "₹640", "price": "₹515"}], "bullets": ["Natural beetroot tint", "Paraben-free", "Deep moisture"]}, {"sku": "DYG-0166", "name": "Beetroot Lip Balm 10g", "benefits": "Deep hydration with beetroot, almond oil & shea butter. Natural, paraben-free formula adds a rosy tint while nourishing dry...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/81bk7yMzOkL._SX522.jpg?v=1780803434", "packs": [{"label": "1", "mrp": "₹290", "price": "₹239"}, {"label": "2", "mrp": "₹580", "price": "₹459"}, {"label": "Lip Balm + Lip Scrub(Mint)", "mrp": "₹580", "price": "₹459"}, {"label": "Lip Balm + Lip Scrub(Strawberry)", "mrp": "₹580", "price": "₹459"}], "bullets": ["Natural beetroot tint", "Shea butter moisture", "Almond oil"]}, {"sku": "DYG-0143", "name": "Shea Butter Lip Balm 10g", "benefits": "Deep moisture for dry, chapped lips with shea butter. Softens rough texture & prevents moisture loss all day. Perfect for...", "image": "https://dms.mydukaan.io/original/webp/media/e52b45b2-26e8-4ce5-9e38-05262b270925.jpg", "packs": [{"label": "1", "mrp": "₹290", "price": "₹239"}, {"label": "2", "mrp": "₹580", "price": "₹459"}, {"label": "Lip Balm + Lip Scrub(Mint)", "mrp": "₹580", "price": "₹459"}, {"label": "Lip Balm + Lip Scrub(Strawberry)", "mrp": "₹580", "price": "₹459"}], "bullets": ["Shea butter moisture", "Deep moisture", "Natural botanical care"]}, {"sku": "DYG-0139", "name": "Vanilla Lip Balm 10g", "benefits": "Keep lips soft and moisturised with our tint-free vanilla lip balm. Gentle hydration for all skin tones, perfect under...", "image": "https://dms.mydukaan.io/original/webp/media/9161dddb-22f2-45e6-a144-8a107f39949b.webp", "packs": [{"label": "1", "mrp": "₹290", "price": "₹239"}, {"label": "2", "mrp": "₹580", "price": "₹459"}, {"label": "Lip Balm + Lip Scrub(Mint)", "mrp": "₹580", "price": "₹459"}, {"label": "Lip Balm + Lip Scrub(Strawberry)", "mrp": "₹580", "price": "₹459"}], "bullets": ["Natural vanilla", "Deep moisture", "Hydrating formula"]}, {"sku": "DYG-0138", "name": "Mint Lip Scrub 15g", "benefits": "Buffs away dead skin in seconds for genuinely smooth lips. Cooling mint formula prevents peeling and preps perfectly for...", "image": "https://dms.mydukaan.io/original/webp/media/21376dc8-f84e-42da-b668-a93249f08943.webp", "packs": [{"label": "Single Unit", "mrp": "₹290", "price": "₹239"}], "bullets": ["Cooling mint", "Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0103", "name": "2% Hyaluronic Serum - Intense Hydration 20ml", "benefits": "Deeply hydrate and plump your skin with our 2% hyaluronic acid serum. Reduces fine lines, soothes irritation, and creates...", "image": "https://dms.mydukaan.io/original/webp/media/451acdea-1c8c-41c7-adff-a144965a020a.jpeg", "packs": [{"label": "1", "mrp": "₹599", "price": "₹519"}, {"label": "2", "mrp": "₹1,198", "price": "₹999"}], "bullets": ["2% Hyaluronic acid", "Reduces fine lines", "Hydrating formula"]}, {"sku": "DYG-0101", "name": "Under Eye Cream 15g", "benefits": "Refresh tired eyes with our nourishing under eye cream. Aloe vera, cucumber & vitamin E help reduce dark circles and fine...", "image": "https://dms.mydukaan.io/original/webp/media/8b2699f8-860a-4cdf-8a46-3a89e20468fd.avif", "packs": [{"label": "1", "mrp": "₹590", "price": "₹499"}, {"label": "2", "mrp": "₹1,180", "price": "₹949"}], "bullets": ["100% pure aloe vera", "Cucumber extract", "Targets dark circles"]}, {"sku": "DYG-0096", "name": "Tea Tree Facial Toner 100ml", "benefits": "Alcohol-free tea tree toner balances oily & combination skin. Refines pores, controls sebum & removes impurities. Shop now for...", "image": "https://dms.mydukaan.io/original/webp/media/6bae974c-34b1-4f81-bb63-2ac415bbdf0f.webp", "packs": [{"label": "1", "mrp": "₹490", "price": "₹419"}, {"label": "2", "mrp": "₹980", "price": "₹799"}], "bullets": ["Tea tree oil", "Alcohol-free", "Oily & combo skin"]}, {"sku": "DYG-0090", "name": "Spirulina Matcha Face Pack 150g", "benefits": "Nutrient-rich face pack with spirulina & matcha. Cleanses and refreshes skin with powerful antioxidants. Mix with water or...", "image": "https://dms.mydukaan.io/original/webp/media/49c11137-ec7c-4c8c-9436-787e0f45c321.webp", "packs": [{"label": "Single Unit", "mrp": "₹750", "price": "₹599"}], "bullets": ["Spirulina & matcha", "Deep gentle cleansing", "Natural botanical care"]}, {"sku": "DYG-0053", "name": "Charcoal Tooth Whitening Powder 50g", "benefits": "Remove surface stains from coffee & tea with activated charcoal tooth powder. Natural alternative to toothpaste for brighter...", "image": "https://dms.mydukaan.io/original/webp/media/2a28c9e2-39f5-41c2-89ac-5e5ee69730c8.avif", "packs": [{"label": "Single Unit", "mrp": "₹350", "price": "₹279"}], "bullets": ["Activated charcoal detox", "Removes surface stains", "Natural botanical care"]}, {"sku": "DYG-0052", "name": "Rose & Mulethi Skin Brightening Pack 100g", "benefits": "Natural face pack with rose and licorice root to fade dark spots, reduce pigmentation, and brighten dull skin. Suitable for...", "image": "https://dms.mydukaan.io/original/webp/media/1aeda8a0-f23b-4bf4-9cae-de3b981b63a7.webp", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹469"}], "bullets": ["Rose & mulethi (licorice)", "Mulethi brightening", "Fades dark spots"]}, {"sku": "DYG-0051", "name": "Orange & Almond Face Pack 100g", "benefits": "Brighten & buff your skin naturally. Almond granules exfoliate while orange peel evens tone. Mix fresh each time for radiant...", "image": "https://dms.mydukaan.io/original/webp/media/ff38d0ea-cef8-48fe-b045-2d533ff80ca6.webp", "packs": [{"label": "Single Unit", "mrp": "₹750", "price": "₹599"}], "bullets": ["Orange peel", "Brightens dull skin", "Gentle exfoliation"]}, {"sku": "DYG-0036", "name": "Rose Glow Serum 30ml", "benefits": "Deyga Rose Glow Serum brightens dull skin with rose, rosehip & saffron. Evens tone, boosts radiance, and deeply hydrates....", "image": "https://dms.mydukaan.io/original/webp/media/16372824-cd09-4511-abbb-d4ca608ac721.webp", "packs": [{"label": "Single Unit", "mrp": "₹730", "price": "₹539"}], "bullets": ["Rosehip oil", "Saffron extract", "Hydrating formula"]}, {"sku": "DYG-0035", "name": "Neem Seed Oil 30ml", "benefits": "Cold-pressed neem seed oil clarifies blemishes and evens skin texture naturally. Traditional Indian beauty secret in a 30ml...", "image": "https://dms.mydukaan.io/original/webp/media/d652455c-b5bf-468d-bd9b-72a7261969b1.avif", "packs": [{"label": "Single Unit", "mrp": "₹290", "price": "₹259"}], "bullets": ["Neem extract", "Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0037", "name": "Beautifying Serum 30ml", "benefits": "Lightweight brightening serum that evens skin tone and reduces dark spots. Fast-absorbing formula for all skin types....", "image": "https://dms.mydukaan.io/original/webp/media/ed31c8ab-6de3-4170-a17c-e9562605b49a.webp", "packs": [{"label": "1", "mrp": "₹730", "price": "₹619"}, {"label": "2", "mrp": "₹1,460", "price": "₹1,199"}], "bullets": ["Fades dark spots", "All skin types", "Fast-absorbing"]}, {"sku": "DYG-0039", "name": "10% Vitamin C Face Serum 20ml", "benefits": "Lightweight 10% Vitamin C serum brightens dull skin and fades dark spots. Fast-absorbing formula evens tone and boosts...", "image": "https://dms.mydukaan.io/original/webp/media/4131f8d0-2a22-478e-8ab4-eddcda75ed61.webp", "packs": [{"label": "1", "mrp": "₹650", "price": "₹529"}, {"label": "2", "mrp": "₹1,300", "price": "₹1,029"}], "bullets": ["Vitamin C brightening", "Fades dark spots", "Fast-absorbing"]}, {"sku": "DYG-0093", "name": "Vitamin C Foaming Face Wash", "benefits": "Brighten dull skin with our gentle vitamin C foaming face wash. Removes dirt, oil & makeup while preserving moisture for a...", "image": "https://dms.mydukaan.io/original/webp/media/607edd58-3658-4e00-8c1d-81ea08399fb0.webp", "packs": [{"label": "1", "mrp": "₹450", "price": "₹389"}, {"label": "2", "mrp": "₹900", "price": "₹759"}], "bullets": ["Vitamin C brightening", "Deep moisture", "Brightens dull skin"]}]}, {"category": "Body Care", "items": [{"sku": "DYG-0015", "name": "Vanilla Deo 35g", "benefits": "Gentle odour protection with natural vanilla scent. Aluminium-free formula perfect for sensitive skin. Stay fresh all day...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/611iaQs_NtL._SX522.jpg?v=1782400576", "packs": [{"label": "Single Unit", "mrp": "₹450", "price": "₹359"}], "bullets": ["Natural vanilla", "Aluminium-free", "Sensitive skin safe"]}, {"sku": "DYG-0182", "name": "Almond Milk Body Lotion 100 ml  Everyday Hydration | Soothes Skin Dryness", "benefits": "Lightweight almond milk body lotion that deeply hydrates and soothes dry skin without greasiness. Fast-absorbing formula for...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/51-IPuzkHHL._SX522.jpg?v=1782400148", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹419"}], "bullets": ["Almond milk", "Dry skin relief", "Fast-absorbing"]}, {"sku": "DYG-0179", "name": "Wild Berry Body Wash 220ml", "benefits": "Antioxidant-rich berry body wash cleanses and hydrates without stripping moisture. Sulfate-free, paraben-free formula for...", "image": "https://dms.mydukaan.io/original/webp/media/9cbd8a2a-2a77-49f9-88d4-03c13da54eb0.avif", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹419"}], "bullets": ["Sulfate-free", "Paraben-free", "Deep moisture"]}, {"sku": "DYG-0173", "name": "Deyga Foot Butter 40g| Deep Moisturizing Cream for Cracked Heels & Dry Feet", "benefits": "Repair cracked heels overnight with Deyga's rich foot butter. Natural oils soften dry feet while you sleep. Paraben-free...", "image": "https://dms.mydukaan.io/original/webp/media/dca527e5-2911-495a-9c99-2604ed5f6d9b.avif", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹429"}], "bullets": ["Paraben-free", "Repairs cracked heels", "Deep moisture"]}, {"sku": "DYG-0172", "name": "Deyga Foot Scrub 100g | Exfoliating Herbal Scrub for Soft & Smooth Feet", "benefits": "Gently buff away dead skin and smooth rough heels with Deyga's herbal foot scrub. Paraben-free formula for soft, refreshed...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/618uVNwg3oL._SX522.jpg?v=1782332282", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹429"}], "bullets": ["Paraben-free", "Gentle exfoliation", "Natural botanical care"]}, {"sku": "DYG-0171", "name": "Deyga Foot Soak 160g | Relaxing Herbal Foot Bath for Tired Feet", "benefits": "Soothe tired feet with Deyga's Himalayan Pink Salt & herbal foot soak. Softens skin, relaxes muscles in 15-20 minutes. Pamper...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/61sauW44wNL._SX679.jpg?v=1782330844", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹429"}], "bullets": ["Himalayan pink salt", "Soothes irritation", "Natural botanical care"]}, {"sku": "DYG-0154", "name": "Deyga Natural Loofah – Gentle Exfoliating Bath Sponge for Smooth Skin", "benefits": "Plant-based loofah gently exfoliates, unclogs pores & boosts circulation for soft, glowing skin. Perfect for daily use with...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/519Z0xCj4AL._SX679.jpg?v=1780785094", "packs": [{"label": "Single Unit", "mrp": "₹50", "price": "₹40"}], "bullets": ["Plant-based loofah", "Unclogs pores", "Gentle exfoliation"]}, {"sku": "DYG-0095", "name": "Chocolate Body Butter 40g", "benefits": "Rich, whipped chocolate body butter that melts into skin for deep hydration without grease. Perfect for travel and on-the-go...", "image": "https://dms.mydukaan.io/original/webp/media/8c073380-cee1-4eb1-81e9-5d570a323781.avif", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹459"}], "bullets": ["Rich chocolate butter", "Travel-friendly size", "Deep hydration"]}, {"sku": "DYG-0042", "name": "Rose & Geranium Body Butter 40g", "benefits": "Rich, nourishing body butter with rose and geranium for all-day hydration. Perfect travel size for soft, smooth skin anywhere....", "image": "https://dms.mydukaan.io/original/webp/media/46850b8d-7c5f-44a4-bb2b-7206c6ca0597.webp", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹469"}], "bullets": ["Rose & geranium", "Travel-friendly size", "Hydrating formula"]}, {"sku": "DYG-0016", "name": "Charcoal Body Wash 220ml", "benefits": "Deep-cleanse with activated charcoal that draws out impurities and excess oil. Refreshes without stripping skin. Perfect for...", "image": "https://dms.mydukaan.io/original/webp/media/0d0e08af-b18c-464d-be73-b7086b8ecfa8.avif", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹479"}], "bullets": ["Activated charcoal detox", "Deep gentle cleansing", "Natural botanical care"]}, {"sku": "DYG-0014", "name": "Rose Deo 35g", "benefits": "Enjoy all-day freshness with our compact 35g rose deodorant. Glides smoothly, no white marks, perfect for on-the-go touch-ups....", "image": "https://dms.mydukaan.io/original/webp/media/16185bf8-461c-4780-9e11-745abc65a6f1.avif", "packs": [{"label": "Single Unit", "mrp": "₹450", "price": "₹389"}], "bullets": ["Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0013", "name": "Hair Removal Powder 100g", "benefits": "Gentle hair removal powder that mixes with water for smooth, hair-free skin. Easy alternative to waxing and shaving. Get salon...", "image": "https://dms.mydukaan.io/original/webp/media/c5819027-1590-4ed4-aba1-9faf4ea77b18.webp", "packs": [{"label": "Single Unit", "mrp": "₹590", "price": "₹499"}], "bullets": ["Gentle hair removal", "Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0012", "name": "Stretch Marks Cream 100g", "benefits": "Improve the appearance of stretch marks with our nourishing 100g cream. Works on new and existing marks from pregnancy or...", "image": "https://dms.mydukaan.io/original/webp/media/45c04045-cbdf-4c01-aa80-eb9f68e5aa52.avif", "packs": [{"label": "Single Unit", "mrp": "₹650", "price": "₹519"}], "bullets": ["Improves stretch marks", "Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0007", "name": "Vanilla Dusting powder (Talc Free) 130g", "benefits": "Talc-free dusting powder with warm vanilla scent. Keeps skin dry, fresh & soft all day. Perfect for humid weather & daily...", "image": "https://dms.mydukaan.io/original/webp/media/4b2a4301-cce4-4365-9df3-9fce2f17fd63.avif", "packs": [{"label": "Single Unit", "mrp": "₹600", "price": "₹519"}], "bullets": ["Natural vanilla", "Talc-free formula", "Natural botanical care"]}, {"sku": "DYG-0006", "name": "Rose Powder (Talc Free) 130g", "benefits": "Stay fresh and dry all day with our talc-free rose powder. Absorbs moisture naturally with a subtle rose scent. Perfect for...", "image": "https://dms.mydukaan.io/original/webp/media/6c9a3bfc-6618-4e0c-872f-09000b863d78.avif", "packs": [{"label": "Single Unit", "mrp": "₹600", "price": "₹519"}], "bullets": ["Talc-free formula", "Deep moisture", "Natural botanical care"]}, {"sku": "DYG-0005", "name": "Body Scrub 50g", "benefits": "Gently buff away dead skin cells with our 50g body scrub. Travel-friendly size reveals smoother skin and unclogs pores....", "image": "https://dms.mydukaan.io/original/webp/media/3aeb1272-4031-4170-a215-f05826bbb8ad.avif", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹479"}], "bullets": ["Unclogs pores", "Travel-friendly size", "Natural botanical care"]}, {"sku": "DYG-0008", "name": "Spinach & Cucumber Soap 130g", "benefits": "Gently cleanse with spinach & cucumber extracts. This 130g bar hydrates while removing impurities, leaving skin soft and...", "image": "https://dms.mydukaan.io/original/webp/media/ac33f9f2-de69-4432-ba30-5855a841f420.avif", "packs": [{"label": "1", "mrp": "₹370", "price": "₹329"}, {"label": "2", "mrp": "₹740", "price": "₹619"}, {"label": "4", "mrp": "₹1,480", "price": "₹1,149"}, {"label": "8", "mrp": "₹2,960", "price": "₹2,299"}], "bullets": ["Cucumber extract", "Spinach extract", "Hydrating formula"]}, {"sku": "DYG-0017", "name": "Shea Saffron Bath Bar", "benefits": "Luxurious handcrafted bath bar with shea butter and saffron. Cleanses and moisturizes in one step with creamy lather. Perfect...", "image": "https://dms.mydukaan.io/original/webp/media/76f8cd6f-7956-4492-a5f2-0bdde718fd0d.avif", "packs": [{"label": "1", "mrp": "₹390", "price": "₹339"}, {"label": "2", "mrp": "₹780", "price": "₹639"}, {"label": "4", "mrp": "₹1,560", "price": "₹1,199"}, {"label": "8", "mrp": "₹3,120", "price": "₹2,349"}], "bullets": ["Shea butter moisture", "Saffron extract", "Deep moisture"]}, {"sku": "DYG-0021", "name": "Neem and Turmeric Bath Bar 130g", "benefits": "Handcrafted bath bar with neem and turmeric for daily cleansing. Tackles blemishes naturally while clarifying skin. Shop this...", "image": "https://dms.mydukaan.io/original/webp/media/88a8c6e9-cabf-43a7-a772-8f240b00f377.avif", "packs": [{"label": "1", "mrp": "₹370", "price": "₹329"}, {"label": "2", "mrp": "₹740", "price": "₹619"}, {"label": "4", "mrp": "₹1,480", "price": "₹1,149"}, {"label": "8", "mrp": "₹2,960", "price": "₹2,299"}], "bullets": ["Neem extract", "Turmeric", "Natural botanical care"]}, {"sku": "DYG-0025", "name": "Charcoal Bath Bar 130g", "benefits": "Deep-cleanse without stripping. Activated charcoal draws out impurities and excess oil, leaving skin fresh and balanced....", "image": "https://dms.mydukaan.io/original/webp/media/1882443f-d52d-4366-97cd-502621920615.webp", "packs": [{"label": "1", "mrp": "₹410", "price": "₹349"}, {"label": "2", "mrp": "₹820", "price": "₹649"}, {"label": "4", "mrp": "₹1,640", "price": "₹1,249"}, {"label": "8", "mrp": "₹3,280", "price": "₹2,429"}], "bullets": ["Activated charcoal detox", "Deep gentle cleansing", "Natural botanical care"]}, {"sku": "DYG-0044", "name": "Rose Pink Clay Bath Bar 130g", "benefits": "Handmade bath bar with rose pink clay gently cleanses, exfoliates & unclogs pores while maintaining moisture. Perfect for all...", "image": "https://dms.mydukaan.io/original/webp/media/6a1b5e20-8006-43ec-9d4f-074d13067dc9.avif", "packs": [{"label": "1", "mrp": "₹370", "price": "₹329"}, {"label": "2", "mrp": "₹740", "price": "₹619"}, {"label": "4", "mrp": "₹1,480", "price": "₹1,149"}, {"label": "8", "mrp": "₹2,960", "price": "₹2,299"}], "bullets": ["Rose pink clay", "Unclogs pores", "Deep moisture"]}]}, {"category": "Hair Care", "items": [{"sku": "DYG-0148", "name": "Deyga Rice Water Shampoo 220 ml | Strengthening & Nourishing Hair Cleanser", "benefits": "Gently cleanse & nourish with traditional rice water benefits. Enriched with coconut & botanical extracts for stronger,...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/51_AKZjPItL._SX522.jpg?v=1780619169", "packs": [{"label": "1", "mrp": "₹599", "price": "₹519"}, {"label": "2", "mrp": "₹1,199", "price": "₹969"}], "bullets": ["Rice water extract", "Deep gentle cleansing", "Natural botanical care"]}, {"sku": "DYG-0150", "name": "Deyga Soy Milk Conditioner 220 ml – Deep Nourishment, Frizz Control & Silky Smooth Hair", "benefits": "Protein-rich soy milk conditioner with argan oil deeply hydrates, controls frizz & delivers silky smooth hair. Sulphate &...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/61lM6YRVwpL._SX522.jpg?v=1780620294", "packs": [{"label": "1", "mrp": "₹699", "price": "₹569"}, {"label": "2", "mrp": "₹1,398", "price": "₹1,069"}], "bullets": ["Soy milk protein", "Argan oil nourishment", "Tames frizz"]}, {"sku": "DYG-0155", "name": "Wooden Neem Wood Comb – Natural Anti-Frizz Detangling Comb (Small, Medium, Large & Combo Pack)", "benefits": "Gentle neem wood comb reduces frizz and breakage while detangling. Available in small, medium, large & combo pack. Get...", "image": "https://cdn.shopify.com/s/files/1/0965/2174/8787/files/Deyga_wooden_comb_1.jpg?v=1780787359", "packs": [{"label": "Small", "mrp": "₹120", "price": "₹99"}, {"label": "Medium", "mrp": "₹160", "price": "₹125"}, {"label": "Large", "mrp": "₹160", "price": "₹125"}], "bullets": ["Neem extract", "Tames frizz", "Complete routine set"]}, {"sku": "DYG-0126", "name": "Hair Serum (Liquid Gold) 30ml", "benefits": "Lightweight hair serum that tames frizz, boosts shine, and protects from styling damage. No greasy residue. Perfect for all...", "image": "https://dms.mydukaan.io/original/webp/media/fce07e93-ff23-4670-bee8-db4f8f82901a.jpg", "packs": [{"label": "1", "mrp": "₹730", "price": "₹669"}, {"label": "2", "mrp": "₹1,460", "price": "₹1,249"}], "bullets": ["Tames frizz", "Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0105", "name": "Deyga 100% Plant Based Hair Color - Black", "benefits": "Cover grey hair naturally with Deyga's ammonia-free, plant-based black hair color. Henna, indigo & herbs for safe,...", "image": "https://dms.mydukaan.io/original/webp/media/c17f6662-1b4f-4235-873d-417f335c5794.jpeg", "packs": [{"label": "1", "mrp": "₹1,100", "price": "₹899"}, {"label": "2", "mrp": "₹2,200", "price": "₹1,599"}, {"label": "3", "mrp": "₹3,300", "price": "₹2,369"}], "bullets": ["Henna & indigo", "Ammonia-free", "Covers/slows greying"]}, {"sku": "DYG-0098", "name": "Hair Growth Oil", "benefits": "Strengthen follicles and reduce hair fall naturally with 8 traditional ingredients. Lightweight formula for thicker, healthier...", "image": "https://dms.mydukaan.io/original/webp/media/19269298-07b6-4ea4-938f-69552b1f7413.avif", "packs": [{"label": "100 ml", "mrp": "₹600", "price": "₹519"}, {"label": "100 ml (pack of 2)", "mrp": "₹1,200", "price": "₹989"}], "bullets": ["Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0029", "name": "Coconut Milk Shampoo Bar 130g", "benefits": "Solid shampoo bar with coconut milk for all hair types. Replaces 3 bottles, lathers beautifully, perfect for travel. Go...", "image": "https://dms.mydukaan.io/original/webp/media/3fe83d54-a307-437e-9334-dbc4d52d0986.avif", "packs": [{"label": "1", "mrp": "₹390", "price": "₹339"}, {"label": "2", "mrp": "₹780", "price": "₹639"}, {"label": "4", "mrp": "₹1,560", "price": "₹1,199"}, {"label": "8", "mrp": "₹3,120", "price": "₹2,349"}], "bullets": ["Coconut milk", "All hair types", "Travel-friendly size"]}, {"sku": "DYG-0033", "name": "Premature Greying Oil", "benefits": "Nourish roots and slow premature greying with traditional Indian herbs. Darkens grey strands while strengthening hair...", "image": "https://dms.mydukaan.io/original/webp/media/74c55bc9-f6d5-4d6c-9c94-808172c1143a.avif", "packs": [{"label": "100 ml", "mrp": "₹600", "price": "₹509"}, {"label": "100 ml (pack of 2)", "mrp": "₹1,200", "price": "₹1,019"}], "bullets": ["Covers/slows greying", "Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0048", "name": "Intensive Scalp Repair Anti Dandruff Shampoo 220ml", "benefits": "Target flaking and itching at the source. This 220ml treatment calms irritation and restores scalp balance for lasting...", "image": "https://dms.mydukaan.io/original/webp/media/e5292fc1-38a4-4128-b1b7-455e20ed7971.webp", "packs": [{"label": "1", "mrp": "₹599", "price": "₹519"}, {"label": "2", "mrp": "₹1,198", "price": "₹969"}], "bullets": ["Anti-dandruff care", "Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0002", "name": "Anti Dandruff Oil", "benefits": "Reduce visible dandruff while maintaining moisture balance. Lightweight formula absorbs quickly, works on all hair types. Get...", "image": "https://dms.mydukaan.io/original/webp/media/372a799f-d3ac-45e5-aa91-ff4ffcba4d3e.avif", "packs": [{"label": "1", "mrp": "₹600", "price": "₹519"}, {"label": "2", "mrp": "₹1,200", "price": "₹949"}], "bullets": ["Anti-dandruff care", "All hair types", "Deep moisture"]}]}, {"category": "Women Care", "items": [{"sku": "FM9-0026", "name": "Femi9 Ultra thin Sanitary Pads 290mm (6pads)(L)", "benefits": "Stay dry and confident with Femi9 Ultra Thin Pads. 290mm length for extra coverage, discreet comfort, and reliable protection....", "image": "https://dms.mydukaan.io/original/webp/media/d9338479-9d77-4e36-b994-6af0d18815c4.webp", "packs": [{"label": "1", "mrp": "—", "price": "₹141"}, {"label": "3", "mrp": "₹423", "price": "₹407"}, {"label": "6", "mrp": "₹846", "price": "₹787"}, {"label": "9", "mrp": "₹1,269", "price": "₹1,142"}], "bullets": ["Natural botanical care", "Daily use safe"]}, {"sku": "FM9-0006", "name": "Femi9 Ultra thin Sanitary Pads 290mm (9pads)(L)", "benefits": "Stay comfortable and protected with Femi9 ultra-thin pads. 290mm length for reliable coverage during moderate to heavy flow....", "image": "https://dms.mydukaan.io/original/webp/media/20165804-ccf8-4dc3-bb62-ca5aff7218d1.webp", "packs": [{"label": "1", "mrp": "—", "price": "₹198"}, {"label": "3", "mrp": "₹594", "price": "₹570"}, {"label": "6", "mrp": "₹1,188", "price": "₹1,105"}, {"label": "9", "mrp": "₹1,782", "price": "₹1,604"}], "bullets": ["Ultra-thin & discreet", "Heavy flow protection", "Natural botanical care"]}, {"sku": "FM9-0030", "name": "Femi9 Heavy Flow Sanitary Pads 330mm (6pads)(XL)", "benefits": "Maximum absorption for your heaviest days. 330mm XL pads provide extended coverage and reliable protection with fewer changes....", "image": "https://dms.mydukaan.io/original/webp/media/e99452b5-bfc3-463b-9494-8d5825c846d7.webp", "packs": [{"label": "1", "mrp": "—", "price": "₹162"}, {"label": "3", "mrp": "₹486", "price": "₹467"}, {"label": "6", "mrp": "₹972", "price": "₹904"}, {"label": "9", "mrp": "₹1,458", "price": "₹1,312"}], "bullets": ["Heavy flow protection", "Natural botanical care", "Daily use safe"]}, {"sku": "FM9-0010", "name": "Femi9 Heavy Flow Sanitary Pads 330mm (9pads)(XL)", "benefits": "Extra-long 330mm pads for maximum protection on heavy flow days. Superior coverage and absorption keeps you confident all day....", "image": "https://dms.mydukaan.io/original/webp/media/0418d675-ef67-4e2f-b668-93d0373aeccb.webp", "packs": [{"label": "1", "mrp": "—", "price": "₹225"}, {"label": "3", "mrp": "₹675", "price": "₹648"}, {"label": "6", "mrp": "₹1,350", "price": "₹1,256"}, {"label": "9", "mrp": "₹2,025", "price": "₹1,823"}], "bullets": ["Heavy flow protection", "Natural botanical care", "Daily use safe"]}, {"sku": "FM9-0002", "name": "Femi9 Daily Use Pads 180mm (30pads) Panty Liner", "benefits": "Stay fresh and confident with Femi9 Daily Use Pads. Slim 180mm panty liners for light flow and everyday protection. Shop...", "image": "https://dms.mydukaan.io/original/webp/media/0ba8c7f0-f0eb-4ead-b163-ea162b9c5c98.webp", "packs": [{"label": "1", "mrp": "—", "price": "₹249"}, {"label": "3", "mrp": "₹747", "price": "₹717"}, {"label": "6", "mrp": "₹1,494", "price": "₹1,389"}, {"label": "9", "mrp": "₹2,241", "price": "₹2,017"}], "bullets": ["Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0108", "name": "Deyga Sanitary Pads — Customizable Box (L / XL / XXL)", "benefits": "Build your perfect pad mix with Deyga's customizable box. Choose XXL, XL & L sizes to match your flow—no more wasted extras....", "image": "https://dms.mydukaan.io/original/webp/media/912fda85-a4da-4a5c-b7ff-ee684cd9371f.avif", "packs": [{"label": "1 Box (12 Pads) / All Heavy 12 XXL", "mrp": "—", "price": "₹239"}, {"label": "1 Box (12 Pads) / All Light 12 L", "mrp": "—", "price": "₹239"}, {"label": "1 Box (12 Pads) / All Medium 12 XL", "mrp": "—", "price": "₹239"}, {"label": "1 Box (12 Pads) / Balanced 4 XXL + 4 XL + 4 L", "mrp": "—", "price": "₹239"}, {"label": "1 Box (12 Pads) / Custom Mix (Note at Checkout)", "mrp": "—", "price": "₹239"}, {"label": "1 Box (12 Pads) / Heavy & Medium 6 XXL + 6 XL", "mrp": "—", "price": "₹239"}, {"label": "2 Boxes (24 Pads) / All Heavy 12 XXL", "mrp": "₹480", "price": "₹409"}, {"label": "2 Boxes (24 Pads) / All Light 12 L", "mrp": "₹480", "price": "₹409"}, {"label": "2 Boxes (24 Pads) / All Medium 12 XL", "mrp": "₹480", "price": "₹409"}, {"label": "2 Boxes (24 Pads) / Balanced 4 XXL + 4 XL + 4 L", "mrp": "₹480", "price": "₹409"}, {"label": "2 Boxes (24 Pads) / Custom Mix (Note at Checkout)", "mrp": "₹480", "price": "₹409"}, {"label": "2 Boxes (24 Pads) / Heavy & Medium 6 XXL + 6 XL", "mrp": "₹480", "price": "₹409"}, {"label": "3 Boxes (36 Pads) / All Heavy 12 XXL", "mrp": "₹720", "price": "₹589"}, {"label": "3 Boxes (36 Pads) / All Light 12 L", "mrp": "₹720", "price": "₹589"}, {"label": "3 Boxes (36 Pads) / All Medium 12 XL", "mrp": "₹720", "price": "₹589"}, {"label": "3 Boxes (36 Pads) / Balanced 4 XXL + 4 XL + 4 L", "mrp": "₹720", "price": "₹589"}, {"label": "3 Boxes (36 Pads) / Custom Mix (Note at Checkout)", "mrp": "₹720", "price": "₹589"}, {"label": "3 Boxes (36 Pads) / Heavy & Medium 6 XXL + 6 XL", "mrp": "₹720", "price": "₹589"}], "bullets": ["Natural botanical care", "Daily use safe"]}]}, {"category": "Baby Care", "items": [{"sku": "DYG-0070", "name": "Baby Body Butter 40g", "benefits": "Nourishing baby butter that absorbs easily without greasiness. Perfect for daily moisturizing and dry patches. Keep your...", "image": "https://dms.mydukaan.io/original/webp/media/f696e20e-f595-4de0-ac5e-e2c4370ffe2d.avif", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹459"}], "bullets": ["Deep moisture", "Gentle on baby skin", "Natural botanical care"]}, {"sku": "DYG-0069", "name": "Baby Powder (Talc Free) 130g", "benefits": "Keep baby's skin dry & comfortable with our talc-free powder. Prevents rashes in diaper area, neck folds & underarms. Safe for...", "image": "https://dms.mydukaan.io/original/webp/media/33f9b01b-c819-42c7-b82a-66223446cb00.avif", "packs": [{"label": "Single Unit", "mrp": "₹600", "price": "₹519"}], "bullets": ["Talc-free formula", "Gentle on baby skin", "Natural botanical care"]}, {"sku": "DYG-0071", "name": "Baby Bath Bar 130g", "benefits": "Mild, pH-balanced bath bar specially formulated for baby's delicate skin. Creates soft lather that cleanses without stripping...", "image": "https://dms.mydukaan.io/original/webp/media/34ae2ec0-ea9b-4696-b646-fc3c74382fcc.avif", "packs": [{"label": "1", "mrp": "₹370", "price": "₹329"}, {"label": "2", "mrp": "₹740", "price": "₹619"}, {"label": "4", "mrp": "₹1,480", "price": "₹1,149"}, {"label": "8", "mrp": "₹2,960", "price": "₹2,299"}], "bullets": ["pH-balanced", "Deep gentle cleansing", "Gentle on baby skin"]}, {"sku": "DYG-0004", "name": "Baby Body Lotion 100ml", "benefits": "Dermatologist-tested baby lotion that absorbs quickly and keeps delicate skin soft all day. Perfect for daily use at home or...", "image": "https://dms.mydukaan.io/original/webp/media/b214776c-849f-482d-8e44-8f50e51cca96.avif", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹459"}], "bullets": ["Gentle on baby skin", "Natural botanical care", "Daily use safe"]}, {"sku": "LM9-0001", "name": "Lumi9- Newborn", "benefits": "Aloe-infused cotton meets superior absorbency for all-night dryness. Breathable, gentle on delicate skin. Keep baby...", "image": "https://dms.mydukaan.io/original/webp/media/232aa9e9-e33e-4cf2-bab4-600216c13c6e.webp", "packs": [{"label": "3 pcs", "mrp": "₹39", "price": "₹35"}, {"label": "24 pcs", "mrp": "₹291", "price": "₹279"}, {"label": "54 pcs", "mrp": "₹594", "price": "₹569"}], "bullets": ["Aloe-infused cotton", "All-night dryness", "Gentle on baby skin"]}, {"sku": "LM9-0004", "name": "Lumi9- Small", "benefits": "Aloe-infused cotton keeps baby dry for 12 hours. Breathable, biodegradable design with superior absorption. Discover...", "image": "https://dms.mydukaan.io/original/webp/media/7b61ddd3-9801-4033-be5f-537a0f9d26e3.webp", "packs": [{"label": "3 pcs", "mrp": "₹42", "price": "₹38"}, {"label": "24 pcs", "mrp": "₹315", "price": "₹279"}, {"label": "54 pcs", "mrp": "₹654", "price": "₹619"}], "bullets": ["Biodegradable backsheet", "Aloe-infused cotton", "Gentle on baby skin"]}, {"sku": "LM9-0007", "name": "Lumi9 - Medium", "benefits": "Aloe-infused cotton diapers with 12-hour absorbency. Breathable, biodegradable design keeps baby dry and comfortable. Shop...", "image": "https://dms.mydukaan.io/original/webp/media/dd80105c-3974-4f82-9e47-95e7abea7013.webp", "packs": [{"label": "24 pcs", "mrp": "₹342", "price": "₹329"}, {"label": "54 pcs", "mrp": "₹708", "price": "₹679"}], "bullets": ["Biodegradable backsheet", "Aloe-infused cotton", "12-hour dryness"]}, {"sku": "LM9-0009", "name": "Lumi9- Large", "benefits": "Aloe-infused cotton diapers with 12-hour protection. Breathable, biodegradable design keeps baby dry and comfortable all day....", "image": "https://dms.mydukaan.io/original/webp/media/f92de1bd-e561-4d3e-9925-ac56be32eaa8.webp", "packs": [{"label": "24 pcs", "mrp": "₹366", "price": "₹349"}, {"label": "54 pcs", "mrp": "₹765", "price": "₹729"}], "bullets": ["Biodegradable backsheet", "Aloe-infused cotton", "12-hour dryness"]}, {"sku": "LM9-0011", "name": "Lumi9- Extra Large", "benefits": "Aloe-infused cotton & breathable design keep baby dry for 12 hours. Extra large cloud soft pants with biodegradable materials....", "image": "https://dms.mydukaan.io/original/webp/media/4d5e92ad-7277-45b0-b267-5485b5aa8cbb.webp", "packs": [{"label": "24 pcs", "mrp": "₹393", "price": "₹379"}, {"label": "54 pcs", "mrp": "₹822", "price": "₹789"}], "bullets": ["Biodegradable backsheet", "Aloe-infused cotton", "Gentle on baby skin"]}]}, {"category": "Men Care", "items": [{"sku": "DYG-0001", "name": "Mustache and Beard Oil 30ml", "benefits": "Soften facial hair and soothe skin with our fast-absorbing beard oil. Reduces itchiness, tames coarse hair, and keeps beards...", "image": "https://dms.mydukaan.io/original/webp/media/2c7d6a73-0bfb-4847-8b91-bf4283dcf32a.avif", "packs": [{"label": "Single Unit", "mrp": "₹590", "price": "₹519"}], "bullets": ["Fast-absorbing", "Soothes irritation", "Natural botanical care"]}]}, {"category": "Minis", "items": [{"sku": "DYG-0134", "name": "Rice Water Shampoo 50 ml", "benefits": "Deyga Rice Water Shampoo brings centuries-old beauty wisdom to your shower with a 220 ml formula built around rice water,...", "image": "https://dms.mydukaan.io/original/webp/media/262d7f05-75ab-4d41-8a24-a3cced0c9ef1.jpg", "packs": [{"label": "Single Unit", "mrp": "₹199", "price": "₹179"}], "bullets": ["Rice water extract", "Travel-friendly size", "Natural botanical care"]}, {"sku": "DYG-0133", "name": "Soy Milk Conditioner 50ml", "benefits": "Lightweight soy protein conditioner strengthens and smooths all hair types. Reduces frizz, adds shine. Perfect travel size for...", "image": "https://dms.mydukaan.io/original/webp/media/2424c1fb-46a1-4f16-b5ea-22366afd4ad4.webp", "packs": [{"label": "Single Unit", "mrp": "₹230", "price": "₹209"}], "bullets": ["Soy milk protein", "Tames frizz", "All hair types"]}, {"sku": "DYG-0131", "name": "Hair Growth Oil Mini 50ml", "benefits": "Nourish your scalp and support healthier hair growth with our lightweight, fast-absorbing formula. Perfect for travel or...", "image": "https://dms.mydukaan.io/original/webp/media/008e3f4c-8c45-4ed6-8c20-d541fe7f5422.avif", "packs": [{"label": "Single Unit", "mrp": "₹375", "price": "₹339"}], "bullets": ["Travel-friendly size", "Fast-absorbing", "Natural botanical care"]}, {"sku": "DYG-0129", "name": "Aloe Vera Gel 30g Mini", "benefits": "Pure aloe vera gel for instant hydration & soothing relief. Perfect for face, body & hair. Travel-friendly 30g size for...", "image": "https://dms.mydukaan.io/original/webp/media/6e953f82-1366-4bb9-8e52-f3435d885d5f.avif", "packs": [{"label": "Single Unit", "mrp": "₹230", "price": "₹209"}], "bullets": ["100% pure aloe vera", "Travel-friendly size", "Hydrating formula"]}, {"sku": "DYG-0128", "name": "Charcoal Face Wash Mini 50ml", "benefits": "Activated charcoal face wash pulls out excess oil and unclogs pores to clear acne. Perfect travel size for clearer, less oily...", "image": "https://dms.mydukaan.io/original/webp/media/d002384c-a66e-4e74-b158-4aa7e155952b.avif", "packs": [{"label": "Single Unit", "mrp": "₹250", "price": "₹229"}], "bullets": ["Activated charcoal detox", "Unclogs pores", "Targets acne"]}, {"sku": "DYG-0092", "name": "Rose & Mulethi Skin Brightening Pack 50g", "benefits": "Natural brightening face pack with rose and mulethi to reduce dark spots and even skin tone. Achieve radiant, clearer skin...", "image": "https://dms.mydukaan.io/original/webp/media/e8a24dae-d0e5-4922-891f-34913f559d45.webp", "packs": [{"label": "Single Unit", "mrp": "₹550", "price": "₹469"}], "bullets": ["Rose & mulethi (licorice)", "Mulethi brightening", "Fades dark spots"]}, {"sku": "DYG-0091", "name": "Orange & Almond Face Pack Mini 15g", "benefits": "Brighten and exfoliate with natural orange and ground almonds. This travel-friendly 15g face pack refreshes skin and evens...", "image": "https://dms.mydukaan.io/original/webp/media/35122de7-2422-4a73-a39f-7f1253e16f8f.webp", "packs": [{"label": "Single Unit", "mrp": "₹250", "price": "₹225"}], "bullets": ["Travel-friendly size", "Brightens dull skin", "Gentle exfoliation"]}, {"sku": "DYG-0066", "name": "Intensive Anti Dandruff Shampoo Mini 50ml", "benefits": "Concentrated anti-dandruff formula targets flakes and scalp irritation in a convenient 50ml travel size. Perfect for trips or...", "image": "https://dms.mydukaan.io/original/webp/media/28ee826c-909c-4f6d-bcdb-8f68c3f51c68.avif", "packs": [{"label": "Single Unit", "mrp": "₹199", "price": "₹185"}], "bullets": ["Anti-dandruff care", "Travel-friendly size", "Natural botanical care"]}, {"sku": "DYG-0065", "name": "Anti Dandruff Oil Mini 50ml", "benefits": "Lightweight anti-dandruff oil targets flakes and scalp irritation in a convenient 50ml travel size. Perfect for on-the-go...", "image": "https://dms.mydukaan.io/original/webp/media/49c18d79-c828-4efe-b858-cddae74e02e5.avif", "packs": [{"label": "Single Unit", "mrp": "₹375", "price": "₹339"}], "bullets": ["Anti-dandruff care", "Travel-friendly size", "Natural botanical care"]}, {"sku": "DYG-0064", "name": "Almond Milk Body Lotion Mini 50ml", "benefits": "Deep hydration with a creamy, quick-absorbing formula. Warm almond scent, silky finish, perfect for travel or on-the-go. Try...", "image": "https://dms.mydukaan.io/original/webp/media/35735159-4ef9-48ec-8a34-2f3e893c3f65.avif", "packs": [{"label": "Single Unit", "mrp": "₹345", "price": "₹299"}], "bullets": ["Almond milk", "Travel-friendly size", "Deep hydration"]}, {"sku": "DYG-0063", "name": "Rose Toner Mini 50 ml", "benefits": "Pure rose water toner balances pH and preps skin for better absorption. Perfect for travel or testing. Suits all skin types....", "image": "https://dms.mydukaan.io/original/webp/media/0c27a4ef-dc56-464e-87cb-289509f05776.webp", "packs": [{"label": "Single Unit", "mrp": "₹299", "price": "₹269"}], "bullets": ["Pure rose water", "All skin types", "Travel-friendly size"]}, {"sku": "DYG-0062", "name": "Vanilla Deo Mini 10g", "benefits": "Pocket-sized 10g vanilla deodorant for on-the-go freshness. Perfect for purse, gym bag, or travel. Stay confident anywhere,...", "image": "https://dms.mydukaan.io/original/webp/media/99d2d4c5-6254-4e96-bde7-a4b3d4aae88e.webp", "packs": [{"label": "Single Unit", "mrp": "₹190", "price": "₹149"}], "bullets": ["Natural vanilla", "Travel-friendly size", "Natural botanical care"]}, {"sku": "DYG-0061", "name": "Rose & geranium body butter Mini 10g", "benefits": "Compact 10g body butter with rose & geranium for on-the-go hydration. Perfect for handbags and travel. Nourish dry skin...", "image": "https://dms.mydukaan.io/original/webp/media/731c988a-d157-4130-ba85-9ac7566f60c5.webp", "packs": [{"label": "Single Unit", "mrp": "₹180", "price": "₹165"}], "bullets": ["Rose & geranium", "Dry skin relief", "Travel-friendly size"]}, {"sku": "DYG-0050", "name": "Spirulina Matcha Face Pack Mini 20g", "benefits": "Brighten dull skin with spirulina & matcha. This detoxifying face pack calms redness, refreshes pores & evens tone. Perfect...", "image": "https://dms.mydukaan.io/original/webp/media/88434bd1-c36c-4869-9e24-4f221ebb4d48.webp", "packs": [{"label": "Single Unit", "mrp": "₹250", "price": "₹225"}], "bullets": ["Spirulina & matcha", "Brightens dull skin", "Travel-friendly size"]}, {"sku": "DYG-0183", "name": "Chocolate Body Butter Mini 10g", "benefits": "Rich cocoa-infused body butter melts instantly for deep moisture without grease. Perfect for purse, gym bag, or travel. Try it...", "image": "https://dms.mydukaan.io/original/webp/media/2b2d433a-46b5-42cc-ab41-6af997c7b297.avif", "packs": [{"label": "Single Unit", "mrp": "₹180", "price": "₹169"}], "bullets": ["Rich cocoa butter", "Rich chocolate butter", "Travel-friendly size"]}, {"sku": "DYG-0058", "name": "Rose Pink Clay Bath Bar Mini 75g", "benefits": "Gently draw out impurities with mineral-rich rose pink clay. This 75g mini bar cleanses without stripping, perfect for travel...", "image": "https://dms.mydukaan.io/original/webp/media/f981a670-6801-41d8-bcbe-fb55d20f2eec.avif", "packs": [{"label": "1 Bar", "mrp": "₹210", "price": "₹189"}, {"label": "5 Bar", "mrp": "₹1,050", "price": "₹889"}, {"label": "10 Bar", "mrp": "₹2,100", "price": "₹1,749"}], "bullets": ["Rose pink clay", "Travel-friendly size", "Deep gentle cleansing"]}, {"sku": "DYG-0056", "name": "Oat Milk Face Wash Mini 50ml", "benefits": "Gentle oat milk face wash in travel-friendly 50ml size. Creamy formula cleanses without stripping. Perfect for gym bags and...", "image": "https://dms.mydukaan.io/original/webp/media/bd86a36e-8af1-46e2-9c31-8a55d98ecba7.webp", "packs": [{"label": "Single Unit", "mrp": "₹250", "price": "₹225"}], "bullets": ["Oat milk hydration", "Travel-friendly size", "Deep gentle cleansing"]}, {"sku": "DYG-0054", "name": "Tea Tree Toner Mini 50ml", "benefits": "Balance oily & combination skin on-the-go with tea tree extract. Tightens pores, removes impurities & refreshes. Perfect...", "image": "https://dms.mydukaan.io/original/webp/media/f720b0cb-bd69-4f83-8e7b-2ff64ccf03d1.webp", "packs": [{"label": "Single Unit", "mrp": "₹299", "price": "₹269"}], "bullets": ["Tea tree oil", "Oily & combo skin", "Travel-friendly size"]}, {"sku": "DYG-0055", "name": "Wild Berry Body Wash 50ml", "benefits": "Rich lathering wild berry body wash in a leak-proof 50ml travel size. Perfect for gym bags, weekends away, or trying before...", "image": "https://dms.mydukaan.io/original/webp/media/49398f43-0d9a-4bd8-9d38-fd1bdf2b450f.webp", "packs": [{"label": "Single Unit", "mrp": "₹210", "price": "₹195"}], "bullets": ["Travel-friendly size", "Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0043", "name": "Rose Deo Mini 10g", "benefits": "Stay fresh naturally with our rose-scented deodorant. Aluminum-free, gentle on sensitive skin, perfect for travel. Discover...", "image": "https://dms.mydukaan.io/original/webp/media/4a26b979-409a-4a5d-89b7-1f09de28517c.avif", "packs": [{"label": "Single Unit", "mrp": "₹190", "price": "₹149"}], "bullets": ["Aluminum-free", "Sensitive skin safe", "Travel-friendly size"]}, {"sku": "DYG-0041", "name": "Hair Removal Powder Mini 15g", "benefits": "Get silky-smooth, hair-free skin in just 10 minutes with our gentle hair removal powder. Perfect for sensitive skin and easy...", "image": "https://dms.mydukaan.io/original/webp/media/a9a87334-2fb2-4f9c-99b7-09e3dc6dffb9.avif", "packs": [{"label": "Single Unit", "mrp": "₹190", "price": "₹175"}], "bullets": ["Gentle hair removal", "Sensitive skin safe", "Travel-friendly size"]}, {"sku": "DYG-0184", "name": "Charcoal Body Wash Mini 50 ml", "benefits": "Activated charcoal formula deeply cleanses and unclogs pores without stripping skin. Perfect travel size for gym or trying...", "image": "https://dms.mydukaan.io/original/webp/media/d807b393-8bc5-4945-95ad-c2e77c203583.avif", "packs": [{"label": "Single Unit", "mrp": "₹250", "price": "₹225"}], "bullets": ["Activated charcoal detox", "Unclogs pores", "Travel-friendly size"]}]}, {"category": "Combos & Kits", "items": [{"sku": "DYG-0089", "name": "Vitamin C Brightening Combo", "benefits": "Target hyperpigmentation and dullness with our Vitamin C Brightening Combo. Fades dark spots, evens tone, and protects skin....", "image": "https://dms.mydukaan.io/original/webp/media/9355556d-77d9-4cd8-a58d-359f620c1ee4.avif", "packs": [{"label": "Single Unit", "mrp": "₹1,100", "price": "₹949"}], "includes": "Includes: 10% Vitamin C Face Serum (20 ml) + Vitamin C Foaming Face Wash (100 ml)", "bullets": ["Vitamin C brightening", "Fades dark spots", "Reduces pigmentation"]}, {"sku": "DYG-0088", "name": "Daily Essentials Combo", "benefits": "Get glowing skin & soft lips with Deyga's Daily Essentials Combo. 100% pure aloe vera gel + beetroot lip balm for natural...", "image": "https://dms.mydukaan.io/original/webp/media/5381eb9e-1d75-42db-819d-f1a2ec8f1bbe.avif", "packs": [{"label": "Single Unit", "mrp": "₹680", "price": "₹559"}], "includes": "Includes: Aloe Vera Gel (100 g) + Beetroot Lip Balm (10 g)", "bullets": ["Natural beetroot tint", "100% pure aloe vera", "Healthy natural glow"]}, {"sku": "DYG-0087", "name": "Double Hydration Combo", "benefits": "Get glowing skin and soft lips with pure aloe vera gel and tinted beetroot lip balm. Complete hydration for face, lips, and...", "image": "https://dms.mydukaan.io/original/webp/media/ac550b78-9ac2-4034-9bc5-efea88237895.avif", "packs": [{"label": "Single Unit", "mrp": "₹740", "price": "₹609"}], "includes": "Includes: Aloe Vera Gel (100 g) + Beetroot Lip Balm Stick Tinted (5.5 g)", "bullets": ["Natural beetroot tint", "100% pure aloe vera", "Hydrating formula"]}, {"sku": "DYG-0086", "name": "ABC Combo", "benefits": "Simplify your skincare with the ABC Combo. Three targeted essentials for cleansing, treatment & protection that work in...", "image": "https://dms.mydukaan.io/original/webp/media/ab381095-4594-4758-b37d-b91f5d9caa55.avif", "packs": [{"label": "Single Unit", "mrp": "₹1,150", "price": "₹939"}], "includes": "Includes: Charcoal Face Wash (100 ml) + Aloe Vera Gel (100 g) + Beetroot Lip Balm (10 g)", "bullets": ["Complete routine set", "Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0085", "name": "De-Tan & Anti-Pigmentation Combo", "benefits": "Target stubborn tan and dark spots with this powerful two-step routine. Fades pigmentation, restores uniform complexion. Shop...", "image": "https://dms.mydukaan.io/original/webp/media/539c7979-8723-4874-8660-8ebc95423ba3.avif", "packs": [{"label": "Single Unit", "mrp": "₹860", "price": "₹699"}], "includes": "Includes: De-Tan & Anti-Pigmentation 2-Step Routine (Full Size)", "bullets": ["Fades dark spots", "Reduces pigmentation", "Complete routine set"]}, {"sku": "DYG-0084", "name": "Acne Relief Combo", "benefits": "Target acne-prone skin with green ingredients. Face pack reduces zits while tea tree toner minimizes pores for clear, healthy...", "image": "https://dms.mydukaan.io/original/webp/media/4c428b6c-428a-4411-9281-e59f9484424f.avif", "packs": [{"label": "Single Unit", "mrp": "₹1,040", "price": "₹849"}], "includes": "Includes: Acne Relief Face Pack (100 g) + Tea Tree Facial Toner (100 ml)", "bullets": ["Tea tree oil", "Targets acne", "Travel-friendly size"]}, {"sku": "DYG-0083", "name": "Hydro Boosting Combo", "benefits": "Plant-powered hydration duo: 100g Aloe Vera Gel calms breakouts while 15g Under Eye Cream brightens dark circles. Balance,...", "image": "https://dms.mydukaan.io/original/webp/media/d651b287-ec1e-4902-9b71-b2d23a02e4a9.avif", "packs": [{"label": "Single Unit", "mrp": "₹980", "price": "₹799"}], "includes": "Includes: Aloe Vera Gel (100 g) + Under Eye Cream (15 g)", "bullets": ["100% pure aloe vera", "Reduces breakouts", "Targets dark circles"]}, {"sku": "DYG-0082", "name": "Sensitive Skin Combo", "benefits": "Calm irritation and strengthen your skin barrier with this fragrance-free duo. Perfect for reducing redness and dryness. Shop now.", "image": "https://dms.mydukaan.io/original/webp/media/dde6eadf-5f24-4c68-8cc2-18d78a2d7dac.webp", "packs": [{"label": "Single Unit", "mrp": "₹840", "price": "₹679"}], "includes": "Includes: Oat Milk Face Wash (100 ml) + Aloe Vera Gel (100 g) — Full Size", "bullets": ["Fragrance-free", "Sensitive skin safe", "Complete routine set"]}, {"sku": "DYG-0081", "name": "Clear Skin Combo", "benefits": "Control oil and breakouts with our gentle foaming wash and lightweight gel moisturiser duo. Keeps skin balanced, hydrated and...", "image": "https://dms.mydukaan.io/original/webp/media/39e3a634-1713-400d-a9e2-b55c41568d57.avif", "packs": [{"label": "Single Unit", "mrp": "₹800", "price": "₹649"}], "includes": "Includes: Foaming Face Wash (100 ml) + Light Moisturising Face Cream (30 g)", "bullets": ["Reduces breakouts", "Deep moisture", "Hydrating formula"]}, {"sku": "DYG-0080", "name": "Best Selling Combo", "benefits": "Get our most-loved face care products in one value set. Everything you need for cleansing, nourishing & protecting your skin....", "image": "https://dms.mydukaan.io/original/webp/media/77750fce-12f5-4a58-84b0-7605bc898847.avif", "packs": [{"label": "Single Unit", "mrp": "₹800", "price": "₹649"}], "includes": "Includes: Best-Selling Face Care Duo (Full Size)", "bullets": ["Complete routine set", "Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0079", "name": "Acne Vanishing Combo", "benefits": "3-piece skincare set tackles acne-prone skin with deep cleansing and hydration. Charcoal bar, tea tree toner, and aloe gel for...", "image": "https://dms.mydukaan.io/original/webp/media/ecf16d0f-d0ff-4ed2-a28a-8446913f0682.avif", "packs": [{"label": "Single Unit", "mrp": "₹1,290", "price": "₹1,059"}], "includes": "Includes: Charcoal Bath Bar (130 g) + Tea Tree Facial Toner (100 ml) + Aloe Vera Gel (100 g)", "bullets": ["Activated charcoal", "Tea tree oil", "Targets acne"]}, {"sku": "DYG-0078", "name": "Healthy Glow Combo", "benefits": "Brighten dull skin with our Rose & Mulethi Face Pack and hydrating Rose Water Toner. Complete routine for balanced, glowing...", "image": "https://dms.mydukaan.io/original/webp/media/2a08a639-9602-4031-98ad-d7e706ce8199.png", "packs": [{"label": "Single Unit", "mrp": "₹1,040", "price": "₹849"}], "includes": "Includes: Rose & Mulethi Face Pack (100 g) + Rose Water Toner (100 ml)", "bullets": ["Pure rose water", "Rose & mulethi (licorice)", "Mulethi brightening"]}, {"sku": "DYG-0174", "name": "Deyga Complete Foot Care Kit | Foot Soak, Scrub & Butter for Soft, Smooth Feet", "benefits": "3-step foot care system that softens, exfoliates & deeply moisturizes dry, cracked feet. Transform rough heels into smooth...", "image": "https://dms.mydukaan.io/original/webp/media/0036752c-28fd-4aa0-9140-75d072e1beb6.avif", "packs": [{"label": "Single Unit", "mrp": "₹1,650", "price": "₹1,219"}], "includes": "Includes: Foot Soak (160 g) + Foot Scrub (100 g) + Foot Butter (40 g)", "bullets": ["Deep moisture", "Gentle exfoliation", "Complete routine set"]}, {"sku": "DYG-0068", "name": "Instant Hair Removal Combo", "benefits": "Get salon-smooth results at home with our complete hair removal combo. Perfect for arms, legs, underarms & bikini line. Quick,...", "image": "https://dms.mydukaan.io/original/webp/media/645fd544-211d-41c9-a66a-8a6371ebe84e.avif", "packs": [{"label": "Single Unit", "mrp": "₹980", "price": "₹799"}], "includes": "Includes: Hair Removal Powder (100 g) + Aloe Vera Gel (100 g)", "bullets": ["Gentle hair removal", "Complete routine set", "Natural botanical care"]}, {"sku": "DYG-0067", "name": "Heel Repair Duo (Foot Butter + Scrub)", "benefits": "Transform rough, cracked heels into soft, smooth skin. Two-step treatment buffs away calluses and locks in moisture. Get...", "image": "https://dms.mydukaan.io/original/webp/media/0612ff58-cf01-4d4d-9c12-8f7b787a0d32.png", "packs": [{"label": "Single Unit", "mrp": "₹1,100", "price": "₹829"}], "includes": "Includes: Foot Butter (40 g) + Foot Scrub (100 g)", "bullets": ["Repairs cracked heels", "Deep moisture", "Natural botanical care"]}, {"sku": "DYG-0178", "name": "Hair Care Combo - Complete Hair Care Routine", "benefits": "Strengthen, soften & restore shine with our complete hair care system. Rice Water Shampoo, Soy Milk Conditioner & Hair Growth...", "image": "https://dms.mydukaan.io/original/webp/media/9b337782-ec61-4ae4-b352-85e9182ff09d.jpg", "packs": [{"label": "Single Unit", "mrp": "₹1,898", "price": "₹1,479"}], "includes": "Includes: Rice Water Shampoo (220 ml) + Soy Milk Conditioner (220 ml) + Hair Growth Oil (100 ml)", "bullets": ["Rice water extract", "Soy milk protein", "Complete routine set"]}, {"sku": "DYG-0077", "name": "Hair Care Duo (Oil + Shampoo)", "benefits": "Cleanse and nourish in one simple system. This duo combines conditioning oil with moisture-rich shampoo for healthier, shinier...", "image": "https://dms.mydukaan.io/original/webp/media/0df4c457-d13f-4bda-a37d-b9fb71010657.avif", "packs": [{"label": "Single Unit", "mrp": "₹1,199", "price": "₹989"}], "includes": "Includes: Hair Growth Oil (100 ml) + Rice Water Shampoo (220 ml)", "bullets": ["Deep moisture", "Deep gentle cleansing", "Natural botanical care"]}, {"sku": "DYG-0076", "name": "Hair Nourishment Combo", "benefits": "Strengthen dry, damaged hair from root to tip. Oil + aloe vera gel combo restores moisture & improves manageability. Transform...", "image": "https://dms.mydukaan.io/original/webp/media/3bdd223b-b603-43eb-8415-383290cf9ca7.avif", "packs": [{"label": "Single Unit", "mrp": "₹990", "price": "₹819"}], "includes": "Includes: Hair Growth Oil (100 ml) + Aloe Vera Gel (100 g)", "bullets": ["100% pure aloe vera", "Deep moisture", "Complete routine set"]}, {"sku": "DYG-0075", "name": "Hair Strengthening Combo", "benefits": "Reduce breakage and boost hair resilience with this nourishing shampoo and serum duo. Perfect for weak, thinning hair....", "image": "https://dms.mydukaan.io/original/webp/media/aa210340-11e5-401a-a8e5-8a17d3c81293.avif", "packs": [{"label": "Single Unit", "mrp": "₹1,330", "price": "₹1,139"}], "includes": "Includes: Rice Water Shampoo (220 ml) + Hair Serum Liquid Gold (30 ml)", "bullets": ["Complete routine set", "Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0057", "name": "Complete Dandruff Protection Combo", "benefits": "Tackle flaking and scalp irritation with this anti-dandruff duo. Cleanses, soothes, and restores balance while keeping hair...", "image": "https://dms.mydukaan.io/original/webp/media/4614459e-cf4e-4d4c-a479-c1b6c7ffcd98.avif", "packs": [{"label": "Single Unit", "mrp": "₹1,199", "price": "₹989"}], "includes": "Includes: Anti-Dandruff Oil (100 ml) + Intensive Anti-Dandruff Shampoo (220 ml)", "bullets": ["Anti-dandruff care", "Soothes irritation", "Deep gentle cleansing"]}, {"sku": "FM9-0013", "name": "Femi9 Combo packs", "benefits": "Get regular, heavy & overnight pads in one convenient pack. Complete cycle coverage with soft comfort and leak protection....", "image": "https://dms.mydukaan.io/original/webp/media/82ccf4ad-1a3a-4854-a2a1-afbf7419dc54.webp", "packs": [{"label": "Complete Pack (1L 1XL 1 Panty Liner) / 1", "mrp": "₹672", "price": "₹645"}, {"label": "Complete Pack (1L 1XL 1 Panty Liner) / 3", "mrp": "₹2,016", "price": "₹1,875"}, {"label": "Complete Pack (1L 1XL 1 Panty Liner) / 6", "mrp": "₹4,032", "price": "₹3,629"}, {"label": "Heavy Flow Pack (2XL 1 L 1 Panty Liner) / 1", "mrp": "₹897", "price": "₹861"}, {"label": "Heavy Flow Pack (2XL 1 L 1 Panty Liner) / 3", "mrp": "₹2,691", "price": "₹2,503"}, {"label": "Heavy Flow Pack (2XL 1 L 1 Panty Liner) / 6", "mrp": "₹5,382", "price": "₹4,844"}, {"label": "Regular Flow Pack (2L 1XL 1 Panty Liner) / 1", "mrp": "₹870", "price": "₹835"}, {"label": "Regular Flow Pack (2L 1XL 1 Panty Liner) / 3", "mrp": "₹2,610", "price": "₹2,427"}, {"label": "Regular Flow Pack (2L 1XL 1 Panty Liner) / 6", "mrp": "₹5,220", "price": "₹4,698"}, {"label": "Starter Pack (L and XL) / 1", "mrp": "₹423", "price": "₹406"}, {"label": "Starter Pack (L and XL) / 3", "mrp": "₹1,269", "price": "₹1,180"}, {"label": "Starter Pack (L and XL) / 6", "mrp": "₹2,538", "price": "₹2,284"}], "includes": "Includes: Mix of Femi9 L (290 mm), XL (330 mm) & Panty Liner (180 mm) — see pack table below", "bullets": ["Complete routine set", "Natural botanical care", "Daily use safe"]}, {"sku": "DYG-0135", "name": "Daily Use Healthy Hair Combo (Travel minis)", "benefits": "Travel-sized sulphate-free shampoo, conditioner & serum. Gentle cleansing, moisture & shine for all hair types. Perfect for...", "image": "https://dms.mydukaan.io/original/webp/media/62749775-67ea-4d1e-a8c0-6b99398dfacd.avif", "packs": [{"label": "Single Unit", "mrp": "₹429", "price": "₹339"}], "includes": "Includes (Minis): Rice Water Shampoo (50 ml) + Soy Milk Conditioner (50 ml) + Hair Serum Mini", "bullets": ["Sulphate-free", "All hair types", "Travel-friendly size"]}, {"sku": "DYG-0132", "name": "Hair Care Combo (Minis)", "benefits": "Get salon-quality hair care on the go with our TSA-approved mini set. Perfect for travel or trying before buying full sizes....", "image": "https://dms.mydukaan.io/original/webp/media/1bccebb9-ec95-40f1-8c1d-049be88fd82f.avif", "packs": [{"label": "Single Unit", "mrp": "₹804", "price": "₹659"}], "includes": "Includes (Minis): Rice Water Shampoo (50 ml) + Soy Milk Conditioner (50 ml) + Hair Growth Oil (50 ml)", "bullets": ["Travel-friendly size", "Complete routine set", "Natural botanical care"]}, {"sku": "DYG-0130", "name": "Deyga Game Changer Combo (Minis)", "benefits": "Cleanse and hydrate with Deyga's mini duo: charcoal face wash removes impurities while aloe vera gel provides lightweight...", "image": "https://dms.mydukaan.io/original/webp/media/e65cf9e1-756b-48bb-b61c-8132a1689c9f.png", "packs": [{"label": "Single Unit", "mrp": "₹480", "price": "₹399"}], "includes": "Includes (Minis): Charcoal Face Wash (50 ml) + Aloe Vera Gel (30 g)", "bullets": ["Activated charcoal", "100% pure aloe vera", "Hydrating formula"]}, {"sku": "DYG-0137", "name": "Deyga Game Changer Combo", "benefits": "Complete your daily routine with Deyga's charcoal cleanser and aloe vera gel. Deep cleansing meets lightweight hydration....", "image": "https://dms.mydukaan.io/original/webp/media/640b8cbb-ee95-4899-92dd-4dd343437dd8.webp", "packs": [{"label": "Single Unit", "mrp": "₹840", "price": "₹669"}], "includes": "Includes: Charcoal Face Wash (100 ml) + Aloe Vera Gel (100 g)", "bullets": ["Activated charcoal", "100% pure aloe vera", "Hydrating formula"]}, {"sku": "DYG-0136", "name": "Daily Use Healthy Hair Combo", "benefits": "Cleanse and nourish with our gentle daily duo. Maintains moisture balance while keeping hair clean, strong, and manageable....", "image": "https://dms.mydukaan.io/original/webp/media/7cae31cb-bab4-412c-b503-c23c1407449c.jpeg", "packs": [{"label": "Single Unit", "mrp": "₹1,298", "price": "₹989"}], "includes": "Includes: Rice Water Shampoo (220 ml) + Soy Milk Conditioner (220 ml)", "bullets": ["Deep moisture", "Deep gentle cleansing", "Complete routine set"]}, {"sku": "DYG-0100", "name": "Under Eye Cream + Under Eye Mask", "benefits": "Tackle tired eyes with daily hydration cream and instant-refresh cooling gel masks. Reduce puffiness and dark circles for...", "image": "https://dms.mydukaan.io/original/webp/media/5c3d91ea-5f38-4108-9e82-a5b16bab758f.avif", "packs": [{"label": "Single Unit", "mrp": "₹1,140", "price": "₹899"}], "includes": "Includes: Under Eye Cream (15 g) + Under Eye Mask (15 g)", "bullets": ["Targets dark circles", "Reduces puffiness", "Hydrating formula"]}]}];
+
+function getWhatsAppProductUrl(item) {
+  const name = (item && item.name) || '';
+  const sku = (item && item.sku) || '';
+  const msg = `Hi Pratya! I'd like to order ${name} (${sku}). Please confirm availability & latest offer price.`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+}
+
+function getProductUrl(item) {
+  if (item && item.url && /^https?:\/\//i.test(item.url)) return item.url;
+  const query = encodeURIComponent((item && (item.name || item.sku)) || '');
+  return `https://pratya.online/?q=${query}`;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function buildPackRows(packs, sku, name) {
+  return packs.map((p, idx) => `
+    <tr>
+      <td>
+        <div class="pack-check-wrap">
+          <input type="checkbox" class="pack-check" onchange="togglePackCheckbox(this)" title="Select this pack">
+          <span contenteditable="true">${escapeHtml(p.label)}</span>
+        </div>
+      </td>
+      <td class="right col-mrp mrp-strike" contenteditable="true">${escapeHtml(p.mrp)}</td>
+      <td class="right col-pratya pratya-price">
+        <div class="pack-row-actions">
+          <span contenteditable="true">${escapeHtml(p.price)}</span>
+          <div class="row-qty-wrap" style="display:none;">
+            <button type="button" class="row-qty-btn" onclick="adjustRowQty(this, -1)">−</button>
+            <span class="row-qty-val">1</span>
+            <button type="button" class="row-qty-btn" onclick="adjustRowQty(this, 1)">+</button>
+          </div>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function createCardElement(item) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  const hasImg = item.image && item.image.length > 0;
+  card.innerHTML = `
+    <div class="img-box ${hasImg ? 'has-image' : ''}" onclick="triggerUpload(this)">
+      <img ${hasImg ? `src="${escapeHtml(item.image)}"` : ''} alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.closest('.img-box').classList.remove('has-image')">
+      <div class="img-placeholder">
+        <span>📷</span>
+        Click to upload product photo
+      </div>
+      <div class="img-overlay">Change Photo</div>
+      <input type="file" accept="image/*" style="display:none" onchange="handleImageUpload(event, this)">
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <a class="sku-link" href="${escapeHtml(getProductUrl(item))}" target="_blank" rel="noopener noreferrer" title="Open on pratya.online">
+          <span class="sku-badge" contenteditable="true">${escapeHtml(item.sku)}</span>
+        </a>
+        <button class="delete-btn" onclick="this.closest('.card').remove()" title="Remove card">✕</button>
+      </div>
+      <div class="product-name">
+        <a class="product-link" href="${escapeHtml(getProductUrl(item))}" target="_blank" rel="noopener noreferrer" contenteditable="true">${escapeHtml(item.name)}</a>
+      </div>
+      <div class="card-link-hint">
+        <a href="${escapeHtml(getProductUrl(item))}" target="_blank" rel="noopener noreferrer">↗ View on pratya.online</a>
+      </div>
+      ${item.includes ? `<div class="combo-includes" contenteditable="true">🎁 ${escapeHtml(item.includes)}</div>` : ""}
+      <ul class="benefits-list" contenteditable="true">
+        ${(item.bullets || [item.benefits]).filter(Boolean).map(b => `<li>${escapeHtml(b)}</li>`).join('')}
+      </ul>
+      <table class="pack-table">
+        <thead>
+          <tr>
+            <th>Pack / Edition</th>
+            <th class="right col-mrp">MRP</th>
+            <th class="right col-pratya">pratya.online</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${buildPackRows(item.packs, item.sku, item.name)}
+        </tbody>
+      </table>
+      <a class="pdf-wa-btn" href="${escapeHtml(getWhatsAppProductUrl(item))}" target="_blank" rel="noopener noreferrer">📲 Order on WhatsApp</a>
+      <button class="add-row-btn" onclick="addPackRow(this)">+ Add Pack / Edition Row</button>
+    </div>
+  `;
+  return card;
+}
+
+function addPackRow(btn) {
+  const tbody = btn.previousElementSibling.querySelector('tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>
+      <div class="pack-check-wrap">
+        <input type="checkbox" class="pack-check" onchange="togglePackCheckbox(this)" title="Select this pack">
+        <span contenteditable="true">New Pack</span>
+      </div>
+    </td>
+    <td class="right col-mrp mrp-strike" contenteditable="true">—</td>
+    <td class="right col-pratya pratya-price">
+      <div class="pack-row-actions">
+        <span contenteditable="true">—</span>
+        <div class="row-qty-wrap" style="display:none;">
+          <button type="button" class="row-qty-btn" onclick="adjustRowQty(this, -1)">−</button>
+          <span class="row-qty-val">1</span>
+          <button type="button" class="row-qty-btn" onclick="adjustRowQty(this, 1)">+</button>
+        </div>
+      </div>
+    </td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function renderCatalogue() {
+  const container = document.getElementById('catalogue-sections');
+  const pages = [];
+  initialData.forEach(section => {
+    const total = section.items.length;
+    const numPages = Math.ceil(total / 4);
+    for (let i = 0; i < total; i += 4) {
+      const pageNum = Math.floor(i / 4) + 1;
+      pages.push({
+        category: numPages > 1 ? `${section.category} (${pageNum}/${numPages})` : section.category,
+        totalInCat: total,
+        items: section.items.slice(i, i + 4)
+      });
+    }
+  });
+
+  pages.forEach(page => {
+    const secDiv = document.createElement('div');
+    secDiv.className = 'category-section print-page-4';
+    secDiv.innerHTML = `
+      <div class="category-title" contenteditable="true">
+        <span>${escapeHtml(page.category)}</span>
+        <span class="cat-count">${page.items.length} products on page</span>
+      </div>`;
+    const grid = document.createElement('div');
+    grid.className = 'grid grid-4';
+    page.items.forEach(item => grid.appendChild(createCardElement(item)));
+    secDiv.appendChild(grid);
+
+    const disc = document.createElement('div');
+    disc.className = 'page-disclaimer';
+    disc.setAttribute('contenteditable', 'true');
+    disc.textContent = '*Prices are subject to change without prior notice. Message on WhatsApp (+91 93422 30524) for the latest Pratya offer price.';
+    secDiv.appendChild(disc);
+
+    container.appendChild(secDiv);
+  });
+}
+
+function triggerUpload(imgBox) { imgBox.querySelector('input[type="file"]').click(); }
+
+function handleImageUpload(event, input) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const box = input.closest('.img-box');
+    const img = box.querySelector('img');
+    img.src = e.target.result;
+    box.classList.add('has-image');
+  };
+  reader.readAsDataURL(file);
+}
+
+function togglePrices() { document.body.classList.toggle('hide-prices'); }
+
+function addProductCard() {
+  const sections = document.querySelectorAll('.category-section .grid');
+  const lastGrid = sections[sections.length - 1];
+  const newItem = {
+    sku: "NEW",
+    name: "New Product Name",
+    benefits: "Key ingredient or benefit highlight",
+    image: "",
+    packs: [
+      { label: "Single Unit", mrp: "—", price: "—" },
+      { label: "Pack of 2", mrp: "—", price: "—" }
+    ]
+  };
+  lastGrid.appendChild(createCardElement(newItem));
+  lastGrid.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+
+const WHATSAPP_NUMBER = "919342230524";
+let cart = [];
+
+function parsePrice(str) {
+  const num = String(str || '').replace(/[^0-9.]/g, '');
+  return num ? parseFloat(num) : 0;
+}
+
+function formatINR(num) {
+  return '₹' + num.toLocaleString('en-IN');
+}
+
+function addPackFromRow(btn) {
+  const tr = btn.closest('tr');
+  const card = btn.closest('.card');
+  const sku = (card.querySelector('.sku-badge')?.textContent || '').trim();
+  const name = (card.querySelector('.product-link')?.textContent || card.querySelector('.product-name')?.textContent || '').trim();
+  const packLabel = (tr.cells[0]?.textContent || 'Standard').trim();
+  const priceText = (btn.previousElementSibling?.textContent || '₹0').trim();
+  const unitPrice = parsePrice(priceText);
+
+  const key = `${sku}__${packLabel}`;
+  const existing = cart.find(i => i.key === key);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ key, sku, name, packLabel, priceText, unitPrice, qty: 1 });
+  }
+  updateCartUI();
+
+  const orig = btn.textContent;
+  btn.textContent = '✓ Added';
+  setTimeout(() => { btn.textContent = orig; }, 900);
+}
+
+function changeQty(key, delta) {
+  const item = cart.find(i => i.key === key);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) {
+    cart = cart.filter(i => i.key !== key);
+  }
+  updateCartUI();
+}
+
+function removeFromCart(key) {
+  cart = cart.filter(i => i.key !== key);
+  updateCartUI();
+}
+
+function clearCart() {
+  clearAllSelections();
+}
+
+function openCart() {
+  document.getElementById('cart-drawer').classList.add('open');
+  document.getElementById('cart-backdrop').classList.add('open');
+}
+
+function closeCart() {
+  document.getElementById('cart-drawer').classList.remove('open');
+  document.getElementById('cart-backdrop').classList.remove('open');
+}
+
+function updateCartUI() {
+  const totalItems = cart.reduce((sum, i) => sum + i.qty, 0);
+  const totalPrice = cart.reduce((sum, i) => sum + (i.unitPrice * i.qty), 0);
+
+  document.getElementById('cart-count').textContent = totalItems;
+  document.getElementById('cart-total').textContent = formatINR(totalPrice);
+  document.getElementById('wa-order-btn').disabled = totalItems === 0;
+  const barCount = document.getElementById('wa-bar-count');
+  const barTotal = document.getElementById('wa-bar-total');
+  const barSend = document.getElementById('wa-bar-send');
+  if (barCount) barCount.textContent = totalItems;
+  if (barTotal) barTotal.textContent = formatINR(totalPrice);
+  if (barSend) barSend.disabled = totalItems === 0;
+
+  const container = document.getElementById('cart-items-container');
+  if (cart.length === 0) {
+    container.innerHTML = '<div class="cart-empty">No products added yet.<br>Click <strong>+ Add</strong> next to any pack to book on WhatsApp.</div>';
+    return;
+  }
+
+  container.innerHTML = cart.map(i => `
+    <div class="cart-item">
+      <div class="cart-item-title">${escapeHtml(i.name)}</div>
+      <div class="cart-item-meta">${escapeHtml(i.sku)} • ${escapeHtml(i.packLabel)} • ${escapeHtml(i.priceText)} each</div>
+      <div class="cart-item-row">
+        <div class="qty-ctrl">
+          <button type="button" onclick="changeQty('${escapeHtml(i.key)}', -1)">−</button>
+          <span>${i.qty}</span>
+          <button type="button" onclick="changeQty('${escapeHtml(i.key)}', 1)">+</button>
+        </div>
+        <strong style="font-size:13px; color:#1a4d3e;">${formatINR(i.unitPrice * i.qty)}</strong>
+        <button type="button" class="cart-remove" onclick="removeFromCart('${escapeHtml(i.key)}')">Remove</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function sendWhatsAppOrder() {
+  if (cart.length === 0) return;
+  let total = 0;
+  let lines = ["Hi Pratya! I'd like to order these products from your catalogue:", ""];
+  cart.forEach((i, idx) => {
+    const lineTotal = i.unitPrice * i.qty;
+    total += lineTotal;
+    lines.push(`${idx + 1}. ${i.name} (${i.sku}) — ${i.packLabel} × ${i.qty} = ${formatINR(lineTotal)}`);
+  });
+  lines.push("");
+  lines.push(`Estimated Total: ${formatINR(total)}`);
+  lines.push("Please confirm availability & final offer price. Thank you!");
+
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+
+function togglePackCheckbox(checkbox) {
+  const tr = checkbox.closest('tr');
+  const card = checkbox.closest('.card');
+  const sku = (card.querySelector('.sku-badge')?.textContent || '').trim();
+  const name = (card.querySelector('.product-link')?.textContent || card.querySelector('.product-name')?.textContent || '').trim();
+  const packLabel = (tr.cells[0]?.querySelector('span')?.textContent || 'Standard').trim();
+  const priceText = (tr.cells[2]?.querySelector('.pack-row-actions > span')?.textContent || '₹0').trim();
+  const unitPrice = parsePrice(priceText);
+  const key = `${sku}__${packLabel}`;
+  const qtyWrap = tr.querySelector('.row-qty-wrap');
+  const qtyVal = tr.querySelector('.row-qty-val');
+
+  if (checkbox.checked) {
+    tr.classList.add('row-selected');
+    if (qtyWrap) qtyWrap.style.display = 'inline-flex';
+    const qty = qtyVal ? parseInt(qtyVal.textContent, 10) || 1 : 1;
+    const existing = cart.find(i => i.key === key);
+    if (!existing) {
+      cart.push({ key, sku, name, packLabel, priceText, unitPrice, qty });
+    }
+  } else {
+    tr.classList.remove('row-selected');
+    if (qtyWrap) qtyWrap.style.display = 'none';
+    if (qtyVal) qtyVal.textContent = '1';
+    cart = cart.filter(i => i.key !== key);
+  }
+  updateCartUI();
+}
+
+function adjustRowQty(btn, delta) {
+  const tr = btn.closest('tr');
+  const checkbox = tr.querySelector('.pack-check');
+  const qtyVal = tr.querySelector('.row-qty-val');
+  const card = btn.closest('.card');
+  const sku = (card.querySelector('.sku-badge')?.textContent || '').trim();
+  const packLabel = (tr.cells[0]?.querySelector('span')?.textContent || 'Standard').trim();
+  const key = `${sku}__${packLabel}`;
+
+  let qty = parseInt(qtyVal.textContent, 10) || 1;
+  qty += delta;
+  if (qty <= 0) {
+    checkbox.checked = false;
+    togglePackCheckbox(checkbox);
+    return;
+  }
+  qtyVal.textContent = qty;
+  const item = cart.find(i => i.key === key);
+  if (item) {
+    item.qty = qty;
+    updateCartUI();
+  }
+}
+
+function clearAllSelections() {
+  document.querySelectorAll('.pack-check:checked').forEach(cb => {
+    cb.checked = false;
+    const tr = cb.closest('tr');
+    tr.classList.remove('row-selected');
+    const qtyWrap = tr.querySelector('.row-qty-wrap');
+    const qtyVal = tr.querySelector('.row-qty-val');
+    if (qtyWrap) qtyWrap.style.display = 'none';
+    if (qtyVal) qtyVal.textContent = '1';
+  });
+  cart = [];
+  updateCartUI();
+}
+
+renderCatalogue();
+</script>
+
+<button class="cart-fab" id="cart-fab" onclick="openCart()" style="display:none;">
+  🛒 Cart <span class="cart-badge" id="cart-count">0</span>
+</button>
+
+<div class="cart-backdrop" id="cart-backdrop" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cart-drawer" aria-label="WhatsApp Booking Cart">
+  <div class="cart-header">
+    <h3>Your Pratya Cart</h3>
+    <button class="cart-close" onclick="closeCart()" aria-label="Close Cart">✕</button>
+  </div>
+  <div class="cart-body" id="cart-items-container">
+    <div class="cart-empty">No products added yet.<br>Click <strong>+ Add</strong> next to any pack to book on WhatsApp.</div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total-row">
+      <span>Estimated Total</span>
+      <span id="cart-total">₹0</span>
+    </div>
+    <button class="wa-order-btn" id="wa-order-btn" onclick="sendWhatsAppOrder()" disabled>
+      📲 Book on WhatsApp
+    </button>
+    <button class="clear-cart-btn" onclick="clearCart()">Clear Cart</button>
+  </div>
+</div>
+
+
+<div class="wa-bottom-bar" id="wa-bottom-bar">
+  <div class="wa-bottom-info">
+    <strong id="wa-bar-count">0</strong> items selected • Total <strong id="wa-bar-total">₹0</strong>
+  </div>
+  <div class="wa-bottom-actions">
+    <button type="button" class="wa-clear-btn" onclick="clearAllSelections()">Clear</button>
+    <button type="button" class="wa-send-btn" id="wa-bar-send" onclick="sendWhatsAppOrder()" disabled>
+      📲 Send Selected on WhatsApp
+    </button>
+  </div>
+</div>
+
+</body>
+</html>
